@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ActualitesRouteImport } from './routes/actualites'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactsRouteImport } from './routes/contacts'
 import { Route as EntreprisesRouteImport } from './routes/entreprises'
@@ -18,6 +19,11 @@ import { Route as PipelineRouteImport } from './routes/pipeline'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ActualitesRoute = ActualitesRouteImport.update({
+  id: '/actualites',
+  path: '/actualites',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -43,6 +49,7 @@ const PipelineRoute = PipelineRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/actualites': typeof ActualitesRoute
   '/auth': typeof AuthRoute
   '/contacts': typeof ContactsRoute
   '/entreprises': typeof EntreprisesRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/actualites': typeof ActualitesRoute
   '/auth': typeof AuthRoute
   '/contacts': typeof ContactsRoute
   '/entreprises': typeof EntreprisesRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/actualites': typeof ActualitesRoute
   '/auth': typeof AuthRoute
   '/contacts': typeof ContactsRoute
   '/entreprises': typeof EntreprisesRoute
@@ -65,14 +74,23 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/contacts' | '/entreprises' | '/pipeline'
+  fullPaths:
+    '/' | '/actualites' | '/auth' | '/contacts' | '/entreprises' | '/pipeline'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/contacts' | '/entreprises' | '/pipeline'
-  id: '__root__' | '/' | '/auth' | '/contacts' | '/entreprises' | '/pipeline'
+  to: '/' | '/actualites' | '/auth' | '/contacts' | '/entreprises' | '/pipeline'
+  id:
+    | '__root__'
+    | '/'
+    | '/actualites'
+    | '/auth'
+    | '/contacts'
+    | '/entreprises'
+    | '/pipeline'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ActualitesRoute: typeof ActualitesRoute
   AuthRoute: typeof AuthRoute
   ContactsRoute: typeof ContactsRoute
   EntreprisesRoute: typeof EntreprisesRoute
@@ -86,6 +104,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/actualites': {
+      id: '/actualites'
+      path: '/actualites'
+      fullPath: '/actualites'
+      preLoaderRoute: typeof ActualitesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -121,6 +146,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ActualitesRoute: ActualitesRoute,
   AuthRoute: AuthRoute,
   ContactsRoute: ContactsRoute,
   EntreprisesRoute: EntreprisesRoute,
