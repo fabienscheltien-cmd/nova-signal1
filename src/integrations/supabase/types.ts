@@ -14,7 +14,272 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      companies: {
+        Row: {
+          created_at: string
+          domain: string | null
+          id: string
+          industry: string | null
+          linkedin_url: string | null
+          name: string
+          notes: string | null
+          owner_id: string
+        }
+        Insert: {
+          created_at?: string
+          domain?: string | null
+          id?: string
+          industry?: string | null
+          linkedin_url?: string | null
+          name: string
+          notes?: string | null
+          owner_id?: string
+        }
+        Update: {
+          created_at?: string
+          domain?: string | null
+          id?: string
+          industry?: string | null
+          linkedin_url?: string | null
+          name?: string
+          notes?: string | null
+          owner_id?: string
+        }
+        Relationships: []
+      }
+      contacts: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          email: string | null
+          full_name: string
+          id: string
+          linkedin_url: string | null
+          notes: string | null
+          owner_id: string
+          phone: string | null
+          status: string
+          title: string | null
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          email?: string | null
+          full_name: string
+          id?: string
+          linkedin_url?: string | null
+          notes?: string | null
+          owner_id?: string
+          phone?: string | null
+          status?: string
+          title?: string | null
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          id?: string
+          linkedin_url?: string | null
+          notes?: string | null
+          owner_id?: string
+          phone?: string | null
+          status?: string
+          title?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contacts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      deals: {
+        Row: {
+          amount: number
+          close_date: string | null
+          company_id: string | null
+          contact_id: string | null
+          created_at: string
+          currency: string
+          id: string
+          owner_id: string
+          stage: string
+          title: string
+        }
+        Insert: {
+          amount?: number
+          close_date?: string | null
+          company_id?: string | null
+          contact_id?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          owner_id?: string
+          stage?: string
+          title: string
+        }
+        Update: {
+          amount?: number
+          close_date?: string | null
+          company_id?: string | null
+          contact_id?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          owner_id?: string
+          stage?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deals_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deals_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_drafts: {
+        Row: {
+          body: string
+          contact_id: string | null
+          created_at: string
+          id: string
+          news_item_id: string | null
+          owner_id: string
+          sent_at: string | null
+          status: string
+          subject: string
+          to_email: string | null
+          tone: string
+        }
+        Insert: {
+          body?: string
+          contact_id?: string | null
+          created_at?: string
+          id?: string
+          news_item_id?: string | null
+          owner_id?: string
+          sent_at?: string | null
+          status?: string
+          subject?: string
+          to_email?: string | null
+          tone?: string
+        }
+        Update: {
+          body?: string
+          contact_id?: string | null
+          created_at?: string
+          id?: string
+          news_item_id?: string | null
+          owner_id?: string
+          sent_at?: string | null
+          status?: string
+          subject?: string
+          to_email?: string | null
+          tone?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_drafts_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_drafts_news_item_id_fkey"
+            columns: ["news_item_id"]
+            isOneToOne: false
+            referencedRelation: "news_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      news_items: {
+        Row: {
+          author: string | null
+          company_id: string | null
+          contact_id: string | null
+          content: string
+          created_at: string
+          id: string
+          owner_id: string
+          published_at: string
+          source: string
+          url: string | null
+        }
+        Insert: {
+          author?: string | null
+          company_id?: string | null
+          contact_id?: string | null
+          content: string
+          created_at?: string
+          id?: string
+          owner_id?: string
+          published_at?: string
+          source?: string
+          url?: string | null
+        }
+        Update: {
+          author?: string | null
+          company_id?: string | null
+          contact_id?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          owner_id?: string
+          published_at?: string
+          source?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "news_items_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "news_items_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          full_name: string | null
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          full_name?: string | null
+          id: string
+        }
+        Update: {
+          created_at?: string
+          full_name?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
