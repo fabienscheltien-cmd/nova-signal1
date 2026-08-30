@@ -10,7 +10,7 @@ import { fetchCompanies, fetchContacts, fetchDrafts, fetchNews, TONES } from "@/
 import { composeEmail } from "@/lib/ai.functions";
 import { connectorStatus, sendOutlookMail } from "@/lib/connectors.functions";
 
-type EmailSearch = { news?: string; contact?: string };
+type EmailSearch = { news: string | undefined; contact: string | undefined };
 
 export const Route = createFileRoute("/emails")({
   validateSearch: (search: Record<string, unknown>): EmailSearch => ({
