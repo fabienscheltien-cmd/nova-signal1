@@ -10,13 +10,15 @@ import { fetchCompanies, fetchContacts, fetchDrafts, fetchNews, TONES } from "@/
 import { composeEmail } from "@/lib/ai.functions";
 import { connectorStatus, sendOutlookMail } from "@/lib/connectors.functions";
 
-type EmailSearch = { news: string | undefined; contact: string | undefined };
+type EmailSearch = { news?: string | undefined; contact?: string | undefined };
 
 export const Route = createFileRoute("/emails")({
-  validateSearch: (search: Record<string, unknown>): EmailSearch => ({
-    news: typeof search["news"] === "string" ? search["news"] : undefined,
-    contact: typeof search["contact"] === "string" ? search["contact"] : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): EmailSearch => {
+    const out: EmailSearch = {};
+    if (typeof search["news"] === "string") out.news = search["news"];
+    if (typeof search["contact"] === "string") out.contact = search["contact"];
+    return out;
+  },
   head: () => ({
     meta: [
       { title: "Emails IA & envoi Outlook — Nova Signal CRM" },
