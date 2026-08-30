@@ -27,7 +27,7 @@ async function gatewayFetch(
       "X-Connection-Api-Key": connectionKey,
       "Content-Type": "application/json",
     },
-    body: init.body ? JSON.stringify(init.body) : undefined,
+    ...(init.body ? { body: JSON.stringify(init.body) } : {}),
   });
 
   const text = await res.text();
