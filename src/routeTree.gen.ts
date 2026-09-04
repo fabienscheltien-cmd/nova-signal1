@@ -16,6 +16,7 @@ import { Route as ContactsRouteImport } from './routes/contacts'
 import { Route as EmailsRouteImport } from './routes/emails'
 import { Route as EntreprisesRouteImport } from './routes/entreprises'
 import { Route as PipelineRouteImport } from './routes/pipeline'
+import { Route as EntreprisesIdRouteImport } from './routes/entreprises.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +53,11 @@ const PipelineRoute = PipelineRouteImport.update({
   path: '/pipeline',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EntreprisesIdRoute = EntreprisesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => EntreprisesRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -59,8 +65,9 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/contacts': typeof ContactsRoute
   '/emails': typeof EmailsRoute
-  '/entreprises': typeof EntreprisesRoute
+  '/entreprises': typeof EntreprisesRouteWithChildren
   '/pipeline': typeof PipelineRoute
+  '/entreprises/$id': typeof EntreprisesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -68,8 +75,9 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/contacts': typeof ContactsRoute
   '/emails': typeof EmailsRoute
-  '/entreprises': typeof EntreprisesRoute
+  '/entreprises': typeof EntreprisesRouteWithChildren
   '/pipeline': typeof PipelineRoute
+  '/entreprises/$id': typeof EntreprisesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -78,8 +86,9 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/contacts': typeof ContactsRoute
   '/emails': typeof EmailsRoute
-  '/entreprises': typeof EntreprisesRoute
+  '/entreprises': typeof EntreprisesRouteWithChildren
   '/pipeline': typeof PipelineRoute
+  '/entreprises/$id': typeof EntreprisesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +100,7 @@ export interface FileRouteTypes {
     | '/emails'
     | '/entreprises'
     | '/pipeline'
+    | '/entreprises/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +110,7 @@ export interface FileRouteTypes {
     | '/emails'
     | '/entreprises'
     | '/pipeline'
+    | '/entreprises/$id'
   id:
     | '__root__'
     | '/'
@@ -109,6 +120,7 @@ export interface FileRouteTypes {
     | '/emails'
     | '/entreprises'
     | '/pipeline'
+    | '/entreprises/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -117,7 +129,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ContactsRoute: typeof ContactsRoute
   EmailsRoute: typeof EmailsRoute
-  EntreprisesRoute: typeof EntreprisesRoute
+  EntreprisesRoute: typeof EntreprisesRouteWithChildren
   PipelineRoute: typeof PipelineRoute
 }
 
@@ -172,8 +184,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PipelineRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/entreprises/$id': {
+      id: '/entreprises/$id'
+      path: '/$id'
+      fullPath: '/entreprises/$id'
+      preLoaderRoute: typeof EntreprisesIdRouteImport
+      parentRoute: typeof EntreprisesRoute
+    }
   }
 }
+
+interface EntreprisesRouteChildren {
+  EntreprisesIdRoute: typeof EntreprisesIdRoute
+}
+
+const EntreprisesRouteChildren: EntreprisesRouteChildren = {
+  EntreprisesIdRoute: EntreprisesIdRoute,
+}
+
+const EntreprisesRouteWithChildren = EntreprisesRoute._addFileChildren(
+  EntreprisesRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -181,7 +212,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ContactsRoute: ContactsRoute,
   EmailsRoute: EmailsRoute,
-  EntreprisesRoute: EntreprisesRoute,
+  EntreprisesRoute: EntreprisesRouteWithChildren,
   PipelineRoute: PipelineRoute,
 }
 export const routeTree = rootRouteImport

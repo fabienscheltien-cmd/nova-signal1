@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -98,9 +98,24 @@ function CompaniesPage() {
         <div className="grid gap-3 sm:grid-cols-2 lg:col-span-2">
           {(companies.data ?? []).map((c) => (
             <article key={c.id} className="panel p-5">
-              <h3 className="font-display text-xl text-foreground">{c.name}</h3>
+              <Link
+                to="/entreprises/$id"
+                params={{ id: c.id }}
+                className="font-display text-xl text-foreground hover:text-primary"
+              >
+                {c.name}
+              </Link>
               <p className="mt-1 text-sm text-muted-foreground">{c.industry ?? "Secteur non renseigné"}</p>
               <p className="mt-2 text-xs text-muted-foreground">{c.domain ?? "—"}</p>
+              <p className="mt-3">
+                <Link
+                  to="/entreprises/$id"
+                  params={{ id: c.id }}
+                  className="text-xs text-primary hover:underline"
+                >
+                  Ouvrir la fiche client & veille →
+                </Link>
+              </p>
               {c.linkedin_url ? (
                 <a
                   href={c.linkedin_url}

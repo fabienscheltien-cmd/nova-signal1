@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
 import { supabase } from "@/integrations/supabase/client";
-import { fetchCompanies, fetchContacts } from "@/lib/crm";
+import { CONTACT_STATUSES, fetchCompanies, fetchContacts } from "@/lib/crm";
 
 export const Route = createFileRoute("/contacts")({
   head: () => ({
@@ -23,8 +23,6 @@ export const Route = createFileRoute("/contacts")({
   }),
   component: ContactsPage,
 });
-
-const STATUSES = ["lead", "contacté", "en discussion", "client", "perdu"];
 
 function ContactsPage() {
   const qc = useQueryClient();
@@ -54,6 +52,18 @@ function ContactsPage() {
     onSuccess: () => {
       toast.success("Contact ajouté");
       setForm({ full_name: "", title: "", email: "", linkedin_url: "", company_id: "", status: "lead" });
+      void qc.invalidateQueries({ queryKey: ["contacts"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const updateStatus = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      const { error } = await supabase.from("contacts").update({ status }).eq("id", id);
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => {
+      toast.success("Statut mis à jour");
       void qc.invalidateQueries({ queryKey: ["contacts"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -124,7 +134,7 @@ function ContactsPage() {
             value={form.status}
             onChange={(e) => setForm({ ...form, status: e.target.value })}
           >
-            {STATUSES.map((s) => (
+            {CONTACT_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>
@@ -160,7 +170,17 @@ function ContactsPage() {
                     {(companies.data ?? []).find((co) => co.id === c.company_id)?.name ?? "—"}
                   </td>
                   <td className="px-4 py-3">
-                    <span className="rounded-full bg-accent px-2 py-1 text-xs text-primary">{c.status}</span>
+                    <select
+                      className="rounded-lg border border-input bg-secondary px-2 py-1 text-xs text-primary outline-none focus:ring-2 focus:ring-ring"
+                      value={c.status}
+                      onChange={(e) => updateStatus.mutate({ id: c.id, status: e.target.value })}
+                    >
+                      {CONTACT_STATUSES.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
                   </td>
                   <td className="px-4 py-3 text-right">
                     <button
