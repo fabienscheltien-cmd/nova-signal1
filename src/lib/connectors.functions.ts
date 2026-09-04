@@ -49,19 +49,21 @@ export const connectorStatus = createServerFn({ method: "GET" }).handler(async (
 
 /** Récupère les dernières publications LinkedIn du compte connecté. */
 export const fetchLinkedInFeed = createServerFn({ method: "POST" }).handler(async () => {
+  type Item = { author: string; content: string; url: string; published_at: string };
   const result = await gatewayFetch("linkedin", "LINKEDIN_API_KEY", "/v2/userinfo", {
     method: "GET",
   });
   if (!result.connected) {
-    return { connected: false as const, items: [] as Array<{ author: string; content: string; url: string }> };
+    return { connected: false as const, items: [] as Item[] };
   }
   const profile = result.data as { name?: string; sub?: string } | null;
   return {
     connected: true as const,
     profile: { name: profile?.name ?? "Compte LinkedIn", id: profile?.sub ?? "" },
-    items: [] as Array<{ author: string; content: string; url: string }>,
+    items: [] as Item[],
   };
 });
+
 
 const SendMailInput = z.object({
   to: z.string().email(),
