@@ -57,6 +57,9 @@ export type EmailDraft = {
 
 export const STAGES = ["nouveau", "qualifié", "proposition", "négociation", "gagné", "perdu"] as const;
 
+export const CONTACT_STATUSES: string[] = ["lead", "contacté", "en discussion", "client", "perdu"];
+
+
 export const TONES = [
   { value: "commercial", label: "Commercial direct" },
   { value: "formel", label: "Formel" },
