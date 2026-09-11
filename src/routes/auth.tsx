@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import logoAsset from "@/assets/nova-serenity-logo.png.asset.json";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { useAuth } from "@/lib/useAuth";
@@ -77,10 +78,15 @@ function AuthPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen items-center justify-center bg-navy px-4">
       <div className="panel gold-glow w-full max-w-md p-8">
-        <p className="font-display text-3xl text-primary">Nova Signal</p>
-        <p className="mt-1 text-xs uppercase tracking-[0.2em] text-muted-foreground">CRM augmenté</p>
+        <div className="flex items-center gap-4">
+          <img src={logoAsset.url} alt="Nova" className="h-14 w-24 object-contain object-left" />
+          <div className="border-l border-border pl-4">
+            <p className="font-display text-2xl font-semibold text-foreground">Signal</p>
+            <p className="mt-1 text-xs uppercase tracking-[0.16em] text-muted-foreground">CRM augmenté</p>
+          </div>
+        </div>
 
         <form onSubmit={submit} className="mt-8 space-y-4">
           <div>
