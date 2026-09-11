@@ -60,6 +60,10 @@ function EmailsPage() {
   const [newsId, setNewsId] = useState(search.news ?? "");
   const [tone, setTone] = useState<string>("commercial");
   const [goal, setGoal] = useState("obtenir un premier rendez-vous de 20 minutes");
+  const [offer, setOffer] = useState("");
+  const [keyPoints, setKeyPoints] = useState("");
+  const [availability, setAvailability] = useState("");
+  const [reference, setReference] = useState("");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [to, setTo] = useState("");
@@ -84,6 +88,10 @@ function EmailsPage() {
           goal,
           tone,
           senderName: "",
+          offer,
+          keyPoints,
+          availability,
+          reference,
           existingBody: mode === "adjust" ? body : "",
           mode,
         },
@@ -182,6 +190,35 @@ function EmailsPage() {
             value={goal}
             onChange={(e) => setGoal(e.target.value)}
           />
+          <div className="space-y-2 rounded-lg border border-border bg-muted/40 p-3">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              Éléments de contexte à compléter
+            </p>
+            <input
+              className={inputCls}
+              placeholder="Offre / solution proposée (ex. audit data, logiciel SaaS…)"
+              value={offer}
+              onChange={(e) => setOffer(e.target.value)}
+            />
+            <textarea
+              className={`${inputCls} min-h-16`}
+              placeholder="Points clés à intégrer (chiffres, bénéfices, cas client…)"
+              value={keyPoints}
+              onChange={(e) => setKeyPoints(e.target.value)}
+            />
+            <input
+              className={inputCls}
+              placeholder="Disponibilités proposées (ex. mardi 10h ou jeudi 14h)"
+              value={availability}
+              onChange={(e) => setAvailability(e.target.value)}
+            />
+            <input
+              className={inputCls}
+              placeholder="Lien personnel / relationnel (ex. rencontré au salon VivaTech)"
+              value={reference}
+              onChange={(e) => setReference(e.target.value)}
+            />
+          </div>
           <div className="flex gap-2">
             <button
               type="button"
