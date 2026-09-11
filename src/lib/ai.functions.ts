@@ -12,6 +12,10 @@ const ComposeInput = z.object({
   goal: z.string().default("obtenir un premier rendez-vous de 20 minutes"),
   tone: z.string().default("commercial"),
   senderName: z.string().default(""),
+  offer: z.string().default(""),
+  keyPoints: z.string().default(""),
+  availability: z.string().default(""),
+  reference: z.string().default(""),
   existingBody: z.string().default(""),
   mode: z.enum(["generate", "adjust"]).default("generate"),
 });
@@ -73,6 +77,10 @@ export const composeEmail = createServerFn({ method: "POST" })
       `Actualité LinkedIn à exploiter : ${data.news || "aucune"}`,
       `Objectif : ${data.goal}`,
       `Ton souhaité : ${data.tone}`,
+      data.offer ? `Offre / solution proposée : ${data.offer}` : "",
+      data.keyPoints ? `Points clés à intégrer : ${data.keyPoints}` : "",
+      data.availability ? `Disponibilités proposées : ${data.availability}` : "",
+      data.reference ? `Élément de contexte personnel / relationnel : ${data.reference}` : "",
       data.senderName ? `Signature : ${data.senderName}` : "",
     ]
       .filter(Boolean)
