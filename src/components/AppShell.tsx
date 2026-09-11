@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 
+import logoAsset from "@/assets/nova-serenity-logo.png.asset.json";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useRequireAuth } from "@/lib/useAuth";
 
@@ -46,19 +48,22 @@ export function AppShell({
 
   return (
     <div className="flex min-h-screen bg-background">
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-4 py-6 lg:flex">
-        <div className="px-2">
-          <p className="font-display text-2xl text-primary">Nova Signal</p>
-          <p className="mt-1 text-xs uppercase tracking-[0.2em] text-muted-foreground">CRM augmenté</p>
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-5 py-7 lg:flex">
+        <div className="flex items-center gap-3 px-2">
+          <img src={logoAsset.url} alt="Nova" className="h-10 w-16 object-contain object-left" />
+          <div className="border-l border-sidebar-border pl-3">
+            <p className="font-display text-base font-semibold text-sidebar-accent-foreground">Signal</p>
+            <p className="text-[10px] uppercase tracking-[0.16em] text-sidebar-foreground/60">CRM augmenté</p>
+          </div>
         </div>
 
-        <nav className="mt-8 flex flex-1 flex-col gap-1">
+        <nav className="mt-9 flex flex-1 flex-col gap-1.5">
           {NAV.map(({ to, label, icon: Icon }) => (
             <Link
               key={to}
               to={to}
               activeOptions={{ exact: to === "/" }}
-              className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[status=active]:bg-sidebar-accent data-[status=active]:text-primary"
+              className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-primary"
             >
               <Icon className="size-4" />
               {label}
@@ -66,22 +71,23 @@ export function AppShell({
           ))}
         </nav>
 
-        <button
+        <Button
+          variant="ghost"
           onClick={async () => {
             await supabase.auth.signOut();
             void navigate({ to: "/auth" });
           }}
-          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+          className="justify-start text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
         >
           <LogOut className="size-4" />
           Se déconnecter
-        </button>
+        </Button>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border px-6 py-6">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-card/70 px-6 py-7 backdrop-blur-xl lg:px-10">
           <div>
-            <h1 className="font-display text-3xl text-foreground">{title}</h1>
+            <h1 className="font-display text-3xl font-semibold text-foreground">{title}</h1>
             {subtitle ? <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p> : null}
           </div>
           {actions}
@@ -100,7 +106,7 @@ export function AppShell({
           ))}
         </nav>
 
-        <main className="flex-1 px-6 py-6">{children}</main>
+        <main className="flex-1 px-6 py-7 lg:px-10 lg:py-8">{children}</main>
       </div>
     </div>
   );

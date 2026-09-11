@@ -28,12 +28,12 @@ export const Route = createFileRoute("/")({
 
 function Stat({ label, value, icon: Icon }: { label: string; value: string; icon: typeof Users }) {
   return (
-    <div className="panel p-5">
+    <div className="panel p-5 transition-transform duration-200 hover:-translate-y-0.5">
       <div className="flex items-center justify-between">
         <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
         <Icon className="size-4 text-primary" />
       </div>
-      <p className="mt-3 font-display text-4xl text-foreground">{value}</p>
+      <p className="mt-3 font-display text-4xl font-semibold text-foreground">{value}</p>
     </div>
   );
 }
@@ -56,7 +56,7 @@ function Dashboard() {
       actions={
         <Link
           to="/emails"
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+          className="rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-90"
         >
           Rédiger un email IA
         </Link>
@@ -71,8 +71,8 @@ function Dashboard() {
 
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
         <div className="panel p-6 lg:col-span-1">
-          <h2 className="gold-rule font-display text-2xl">Pipeline</h2>
-          <p className="mt-6 font-display text-4xl text-primary">
+          <h2 className="gold-rule font-display text-xl font-semibold">Pipeline</h2>
+          <p className="mt-6 font-display text-4xl font-semibold text-primary">
             {pipelineValue.toLocaleString("fr-FR")} €
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -84,7 +84,7 @@ function Dashboard() {
         </div>
 
         <div className="panel p-6 lg:col-span-2">
-          <h2 className="gold-rule font-display text-2xl">Derniers signaux</h2>
+          <h2 className="gold-rule font-display text-xl font-semibold">Derniers signaux</h2>
           <ul className="mt-6 space-y-3">
             {(news.data ?? []).slice(0, 5).map((item) => (
               <li key={item.id} className="rounded-lg border border-border bg-secondary/50 p-3">
