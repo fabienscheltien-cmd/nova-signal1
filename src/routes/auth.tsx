@@ -29,7 +29,8 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
+  const [resetSent, setResetSent] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -44,14 +45,20 @@ function AuthPage() {
     e.preventDefault();
     setBusy(true);
     try {
-      if (mode === "signup") {
+      if (mode === "forgot") {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/reset-password`,
+        });
+        if (error) throw error;
+        setResetSent(true);
+      } else if (mode === "signup") {
         const { error } = await supabase.auth.signUp({
           email,
           password,
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        toast.success("Compte créé. Vous pouvez vous connecter.");
+        toast.success("Consultez votre boîte email pour confirmer votre inscription avant de vous connecter.");
         setMode("signin");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -88,6 +95,8 @@ function AuthPage() {
           </div>
         </div>
 
+        {mode === "forgot" ? <h1 className="mt-6 font-display text-xl">Mot de passe oublié</h1> : null}
+        {resetSent ? <p role="status" className="mt-4 text-sm text-muted-foreground">Si un compte correspond à cette adresse, vous recevrez un lien pour réinitialiser votre mot de passe.</p> : null}
         <form onSubmit={submit} className="mt-8 space-y-4">
           <div>
             <label className="text-xs uppercase tracking-wide text-muted-foreground" htmlFor="email">
@@ -102,7 +111,7 @@ function AuthPage() {
               className="mt-1 w-full rounded-lg border border-input bg-secondary px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
-          <div>
+          {mode !== "forgot" ? <div>
             <label className="text-xs uppercase tracking-wide text-muted-foreground" htmlFor="password">
               Mot de passe
             </label>
@@ -115,28 +124,29 @@ function AuthPage() {
               onChange={(e) => setPassword(e.target.value)}
               className="mt-1 w-full rounded-lg border border-input bg-secondary px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring"
             />
-          </div>
+          </div> : null}
           <button
             type="submit"
             disabled={busy}
             className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
           >
-            {mode === "signin" ? "Se connecter" : "Créer mon compte"}
+            {busy ? "Veuillez patienter…" : mode === "forgot" ? "Envoyer le lien" : mode === "signin" ? "Se connecter" : "Créer mon compte"}
           </button>
         </form>
 
-        <button
+        {mode === "signin" ? <button type="button" onClick={() => { setMode("forgot"); setResetSent(false); }} className="mt-2 w-full text-sm text-primary">Mot de passe oublié ?</button> : null}
+        {mode !== "forgot" ? <button
           onClick={google}
           className="mt-3 w-full rounded-lg border border-border bg-secondary px-4 py-2 text-sm text-foreground transition-colors hover:bg-accent"
         >
           Continuer avec Google
-        </button>
+        </button> : null}
 
         <button
-          onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+          onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setResetSent(false); }}
           className="mt-6 w-full text-center text-xs text-muted-foreground hover:text-foreground"
         >
-          {mode === "signin" ? "Pas encore de compte ? S'inscrire" : "Déjà inscrit ? Se connecter"}
+          {mode === "forgot" ? "Retour à la connexion" : mode === "signin" ? "Pas encore de compte ? S'inscrire" : "Déjà inscrit ? Se connecter"}
         </button>
       </div>
     </div>

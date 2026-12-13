@@ -1,0 +1,15 @@
+ALTER TABLE public.companies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.contacts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.deals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.news_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.email_drafts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+ALTER POLICY "own companies" ON public.companies USING (owner_id = (select auth.uid())) WITH CHECK (owner_id = (select auth.uid()));
+ALTER POLICY "own contacts" ON public.contacts USING (owner_id = (select auth.uid())) WITH CHECK (owner_id = (select auth.uid()));
+ALTER POLICY "own deals" ON public.deals USING (owner_id = (select auth.uid())) WITH CHECK (owner_id = (select auth.uid()));
+ALTER POLICY "own news" ON public.news_items USING (owner_id = (select auth.uid())) WITH CHECK (owner_id = (select auth.uid()));
+ALTER POLICY "own drafts" ON public.email_drafts USING (owner_id = (select auth.uid())) WITH CHECK (owner_id = (select auth.uid()));
+ALTER POLICY "own profile select" ON public.profiles USING (id = (select auth.uid()));
+ALTER POLICY "own profile insert" ON public.profiles WITH CHECK (id = (select auth.uid()));
+ALTER POLICY "own profile update" ON public.profiles USING (id = (select auth.uid())) WITH CHECK (id = (select auth.uid()));
+CREATE POLICY "crm private files" ON storage.objects FOR ALL TO authenticated USING (bucket_id = 'crm-private' AND (storage.foldername(name))[1] = (select auth.uid())::text) WITH CHECK (bucket_id = 'crm-private' AND (storage.foldername(name))[1] = (select auth.uid())::text);
