@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { labelFor } from "@/lib/labels";
 import { AppShell } from "@/components/AppShell";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchCompanies, fetchContacts, fetchDeals, STAGES, type Deal } from "@/lib/crm";
@@ -122,7 +123,7 @@ function PipelinePage() {
         >
           {STAGES.map((s) => (
             <option key={s} value={s}>
-              {s}
+              {labelFor(s)}
             </option>
           ))}
         </select>
@@ -174,7 +175,7 @@ function PipelinePage() {
           return (
             <section key={stage} className="panel p-4">
               <header className="gold-rule flex items-baseline justify-between pb-2">
-                <h2 className="font-display text-lg capitalize text-foreground">{stage}</h2>
+                <h2 className="font-display text-lg text-foreground">{labelFor(stage)}</h2>
                 <span className="text-xs text-muted-foreground">
                   {items.length} · {fmt(sum)}
                 </span>
@@ -198,7 +199,7 @@ function PipelinePage() {
                       >
                         {STAGES.map((s) => (
                           <option key={s} value={s}>
-                            {s}
+                            {labelFor(s)}
                           </option>
                         ))}
                       </select>

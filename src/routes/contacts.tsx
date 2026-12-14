@@ -1,8 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { labelFor } from "@/lib/labels";
 import { AppShell } from "@/components/AppShell";
 import { supabase } from "@/integrations/supabase/client";
 import { CONTACT_STATUSES, fetchCompanies, fetchContacts } from "@/lib/crm";
@@ -136,7 +137,7 @@ function ContactsPage() {
           >
             {CONTACT_STATUSES.map((s) => (
               <option key={s} value={s}>
-                {s}
+                {labelFor(s)}
               </option>
             ))}
           </select>
@@ -163,7 +164,7 @@ function ContactsPage() {
               {(contacts.data ?? []).map((c) => (
                 <tr key={c.id} className="border-t border-border">
                   <td className="px-4 py-3">
-                    <p className="text-foreground">{c.full_name}</p>
+                    <Link to="/contacts/$id" params={{ id: c.id }} className="text-foreground hover:text-primary hover:underline">{c.full_name}</Link>
                     <p className="text-xs text-muted-foreground">{c.title ?? c.email ?? "—"}</p>
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">
@@ -177,7 +178,7 @@ function ContactsPage() {
                     >
                       {CONTACT_STATUSES.map((s) => (
                         <option key={s} value={s}>
-                          {s}
+                          {labelFor(s)}
                         </option>
                       ))}
                     </select>

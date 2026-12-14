@@ -48,6 +48,54 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_interactions: {
+        Row: {
+          audio_path: string | null
+          contact_id: string
+          created_at: string
+          id: string
+          insights: NonNullable<Json>
+          kind: string
+          occurred_at: string
+          owner_id: string
+          raw_transcript: string | null
+          summary: string
+        }
+        ComputedFields: never
+        Insert: {
+          audio_path?: string | null
+          contact_id: string
+          created_at?: string
+          id?: string
+          insights?: NonNullable<Json>
+          kind?: string
+          occurred_at?: string
+          owner_id?: string
+          raw_transcript?: string | null
+          summary?: string
+        }
+        Update: {
+          audio_path?: string | null
+          contact_id?: string
+          created_at?: string
+          id?: string
+          insights?: NonNullable<Json>
+          kind?: string
+          occurred_at?: string
+          owner_id?: string
+          raw_transcript?: string | null
+          summary?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_interactions_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contacts: {
         Row: {
           company_id: string | null
@@ -55,7 +103,9 @@ export type Database = {
           email: string | null
           full_name: string
           id: string
+          last_contacted_at: string | null
           linkedin_url: string | null
+          memory: NonNullable<Json>
           notes: string | null
           owner_id: string
           phone: string | null
@@ -69,7 +119,9 @@ export type Database = {
           email?: string | null
           full_name: string
           id?: string
+          last_contacted_at?: string | null
           linkedin_url?: string | null
+          memory?: NonNullable<Json>
           notes?: string | null
           owner_id?: string
           phone?: string | null
@@ -82,7 +134,9 @@ export type Database = {
           email?: string | null
           full_name?: string
           id?: string
+          last_contacted_at?: string | null
           linkedin_url?: string | null
+          memory?: NonNullable<Json>
           notes?: string | null
           owner_id?: string
           phone?: string | null

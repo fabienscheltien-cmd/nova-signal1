@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
+import { labelFor } from "@/lib/labels";
 import { AppShell } from "@/components/AppShell";
 import { supabase } from "@/integrations/supabase/client";
 import { CONTACT_STATUSES, STAGES, fetchCompanies, fetchContacts, fetchDeals, fetchNews } from "@/lib/crm";
@@ -200,7 +201,7 @@ function CompanyDetail() {
                 >
                   {CONTACT_STATUSES.map((s) => (
                     <option key={s} value={s}>
-                      {s}
+                      {labelFor(s)}
                     </option>
                   ))}
                 </select>
@@ -230,7 +231,7 @@ function CompanyDetail() {
                 >
                   {STAGES.map((s) => (
                     <option key={s} value={s}>
-                      {s}
+                      {labelFor(s)}
                     </option>
                   ))}
                 </select>

@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { labelFor } from "@/lib/labels";
 import { AppShell } from "@/components/AppShell";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchCompanies, fetchContacts, fetchDrafts, fetchNews, TONES } from "@/lib/crm";
@@ -290,7 +291,7 @@ function EmailsPage() {
           {(drafts.data ?? []).map((d) => (
             <article key={d.id} className="panel p-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs uppercase tracking-wide text-primary">{d.status}</span>
+                <span className="text-xs uppercase tracking-wide text-primary">{labelFor(d.status)}</span>
                 <span className="text-xs text-muted-foreground">
                   {new Date(d.created_at).toLocaleDateString("fr-FR")}
                 </span>

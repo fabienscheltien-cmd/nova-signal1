@@ -15,6 +15,13 @@
       "when": 1797153135274,
       "tag": "0001_secure_crm_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797251922883,
+      "tag": "0002_contact_interactions",
+      "breakpoints": true
     }
   ]
 }
