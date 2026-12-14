@@ -85,28 +85,29 @@ export function AppShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-card/70 px-6 py-7 backdrop-blur-xl lg:px-10">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-card/70 px-4 py-5 backdrop-blur-xl sm:px-6 lg:px-10 lg:py-7">
           <div>
-            <h1 className="font-display text-3xl font-semibold text-foreground">{title}</h1>
+            <h1 className="font-display text-2xl font-semibold text-foreground sm:text-3xl">{title}</h1>
             {subtitle ? <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p> : null}
           </div>
           {actions}
         </header>
 
-        <nav className="flex gap-1 overflow-x-auto border-b border-border px-4 py-2 lg:hidden">
-          {NAV.map(({ to, label }) => (
+        <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-sidebar-border bg-sidebar lg:hidden">
+          {NAV.map(({ to, label, icon: Icon }) => (
             <Link
               key={to}
               to={to}
               activeOptions={{ exact: to === "/" }}
-              className="whitespace-nowrap rounded-md px-3 py-1.5 text-xs text-muted-foreground data-[status=active]:bg-accent data-[status=active]:text-primary"
+              className="flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-[10px] text-sidebar-foreground/70 data-[status=active]:text-sidebar-primary"
             >
-              {label}
+              <Icon className="size-5 shrink-0" />
+              <span className="w-full truncate text-center">{label}</span>
             </Link>
           ))}
         </nav>
 
-        <main className="flex-1 px-6 py-7 lg:px-10 lg:py-8">{children}</main>
+        <main className="flex-1 px-4 pb-24 pt-6 sm:px-6 lg:px-10 lg:py-8">{children}</main>
       </div>
     </div>
   );
