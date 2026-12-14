@@ -17,6 +17,7 @@ import { Route as EmailsRouteImport } from './routes/emails'
 import { Route as EntreprisesRouteImport } from './routes/entreprises'
 import { Route as PipelineRouteImport } from './routes/pipeline'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ContactsIdRouteImport } from './routes/contacts_.$id'
 import { Route as EntreprisesIdRouteImport } from './routes/entreprises.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -59,6 +60,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactsIdRoute = ContactsIdRouteImport.update({
+  id: '/contacts_/$id',
+  path: '/contacts/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EntreprisesIdRoute = EntreprisesIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -74,6 +80,7 @@ export interface FileRoutesByFullPath {
   '/entreprises': typeof EntreprisesRouteWithChildren
   '/pipeline': typeof PipelineRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/contacts/$id': typeof ContactsIdRoute
   '/entreprises/$id': typeof EntreprisesIdRoute
 }
 export interface FileRoutesByTo {
@@ -85,6 +92,7 @@ export interface FileRoutesByTo {
   '/entreprises': typeof EntreprisesRouteWithChildren
   '/pipeline': typeof PipelineRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/contacts/$id': typeof ContactsIdRoute
   '/entreprises/$id': typeof EntreprisesIdRoute
 }
 export interface FileRoutesById {
@@ -97,6 +105,7 @@ export interface FileRoutesById {
   '/entreprises': typeof EntreprisesRouteWithChildren
   '/pipeline': typeof PipelineRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/contacts_/$id': typeof ContactsIdRoute
   '/entreprises/$id': typeof EntreprisesIdRoute
 }
 export interface FileRouteTypes {
@@ -110,6 +119,7 @@ export interface FileRouteTypes {
     | '/entreprises'
     | '/pipeline'
     | '/reset-password'
+    | '/contacts/$id'
     | '/entreprises/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -121,6 +131,7 @@ export interface FileRouteTypes {
     | '/entreprises'
     | '/pipeline'
     | '/reset-password'
+    | '/contacts/$id'
     | '/entreprises/$id'
   id:
     | '__root__'
@@ -132,6 +143,7 @@ export interface FileRouteTypes {
     | '/entreprises'
     | '/pipeline'
     | '/reset-password'
+    | '/contacts_/$id'
     | '/entreprises/$id'
   fileRoutesById: FileRoutesById
 }
@@ -144,6 +156,7 @@ export interface RootRouteChildren {
   EntreprisesRoute: typeof EntreprisesRouteWithChildren
   PipelineRoute: typeof PipelineRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ContactsIdRoute: typeof ContactsIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -204,6 +217,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contacts_/$id': {
+      id: '/contacts_/$id'
+      path: '/contacts/$id'
+      fullPath: '/contacts/$id'
+      preLoaderRoute: typeof ContactsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/entreprises/$id': {
       id: '/entreprises/$id'
       path: '/$id'
@@ -235,6 +255,7 @@ const rootRouteChildren: RootRouteChildren = {
   EntreprisesRoute: EntreprisesRouteWithChildren,
   PipelineRoute: PipelineRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ContactsIdRoute: ContactsIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
