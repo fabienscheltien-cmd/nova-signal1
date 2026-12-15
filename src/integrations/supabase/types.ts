@@ -340,12 +340,61 @@ export type Database = {
         }
         Relationships: []
       }
+      tasks: {
+        Row: {
+          contact_id: string | null
+          created_at: string
+          done: boolean
+          due_date: string
+          id: string
+          opportunity_id: string | null
+          owner_id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact_id?: string | null
+          created_at?: string
+          done?: boolean
+          due_date?: string
+          id?: string
+          opportunity_id?: string | null
+          owner_id?: string
+          title: string
+        }
+        Update: {
+          contact_id?: string | null
+          created_at?: string
+          done?: boolean
+          due_date?: string
+          id?: string
+          opportunity_id?: string | null
+          owner_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tasks_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "deals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      import_contacts: { Args: { rows: Json }; Returns: Json }
     }
     Enums: {
       [_ in never]: never
