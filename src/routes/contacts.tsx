@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { labelFor } from "@/lib/labels";
 import { AppShell } from "@/components/AppShell";
+import { ContactCsvImport } from "@/components/ContactCsvImport";
 import { supabase } from "@/integrations/supabase/client";
 import { CONTACT_STATUSES, fetchCompanies, fetchContacts } from "@/lib/crm";
 
@@ -82,7 +83,7 @@ function ContactsPage() {
     "w-full rounded-lg border border-input bg-secondary px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring";
 
   return (
-    <AppShell title="Contacts" subtitle="Votre carnet commercial">
+    <AppShell title="Contacts" subtitle="Votre carnet commercial" actions={<ContactCsvImport />}>
       <div className="grid gap-4 lg:grid-cols-3">
         <form
           className="panel space-y-3 p-5"

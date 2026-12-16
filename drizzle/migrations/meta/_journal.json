@@ -29,6 +29,20 @@
       "when": 1797358131478,
       "tag": "0003_contact_import_and_tasks",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797403592212,
+      "tag": "0004_add_deal_loss_reason",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797403711651,
+      "tag": "0005_create_contracts",
+      "breakpoints": true
     }
   ]
 }

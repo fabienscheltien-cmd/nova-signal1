@@ -1,14 +1,18 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Building2,
+  CalendarClock,
+  FileText,
   LayoutDashboard,
   LogOut,
   Mail,
+  MoreHorizontal,
   Newspaper,
   Target,
   Users,
+  X,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import logoAsset from "@/assets/nova-serenity-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
@@ -20,6 +24,20 @@ const NAV = [
   { to: "/contacts", label: "Contacts", icon: Users },
   { to: "/entreprises", label: "Entreprises", icon: Building2 },
   { to: "/pipeline", label: "Pipeline", icon: Target },
+  { to: "/relances", label: "Relances", icon: CalendarClock },
+  { to: "/actualites", label: "Actualités", icon: Newspaper },
+  { to: "/emails", label: "Emails IA", icon: Mail },
+] as const;
+
+const MOBILE_NAV = [
+  { to: "/", label: "Accueil", icon: LayoutDashboard },
+  { to: "/contacts", label: "Contacts", icon: Users },
+  { to: "/pipeline", label: "Pipeline", icon: Target },
+  { to: "/relances", label: "Relances", icon: CalendarClock },
+] as const;
+
+const MORE_NAV = [
+  { to: "/entreprises", label: "Entreprises", icon: Building2 },
   { to: "/actualites", label: "Actualités", icon: Newspaper },
   { to: "/emails", label: "Emails IA", icon: Mail },
 ] as const;
@@ -37,6 +55,7 @@ export function AppShell({
 }) {
   const { session, loading } = useRequireAuth();
   const navigate = useNavigate();
+  const [moreOpen, setMoreOpen] = useState(false);
 
   if (loading || !session) {
     return (
@@ -93,8 +112,8 @@ export function AppShell({
           {actions}
         </header>
 
-        <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-sidebar-border bg-sidebar lg:hidden">
-          {NAV.map(({ to, label, icon: Icon }) => (
+        <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-sidebar-border bg-sidebar lg:hidden">
+          {MOBILE_NAV.map(({ to, label, icon: Icon }) => (
             <Link
               key={to}
               to={to}
@@ -105,7 +124,22 @@ export function AppShell({
               <span className="w-full truncate text-center">{label}</span>
             </Link>
           ))}
+          <button type="button" aria-label="Ouvrir les autres sections" aria-expanded={moreOpen} onClick={() => setMoreOpen(true)} className="flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-[10px] text-sidebar-foreground/70">
+            <MoreHorizontal className="size-5 shrink-0" />
+            Plus
+          </button>
         </nav>
+        {moreOpen ? <div className="fixed inset-0 z-50 flex items-end bg-foreground/30 lg:hidden" role="presentation" onClick={() => setMoreOpen(false)}>
+          <section role="dialog" aria-modal="true" aria-label="Autres sections" className="w-full rounded-t-xl border-t border-border bg-card p-4 shadow-lg" onClick={(event) => event.stopPropagation()}>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="font-display text-lg font-semibold">Autres sections</h2>
+              <button type="button" aria-label="Fermer le menu" className="flex min-h-11 min-w-11 items-center justify-center" onClick={() => setMoreOpen(false)}><X className="size-5" /></button>
+            </div>
+            <nav className="grid gap-2" aria-label="Sections supplémentaires">
+              {MORE_NAV.map(({ to, label, icon: Icon }) => <Link key={to} to={to} onClick={() => setMoreOpen(false)} className="flex min-h-12 items-center gap-3 rounded-lg border border-border px-4 text-sm font-medium text-foreground"><Icon className="size-5 text-primary" />{label}</Link>)}
+            </nav>
+          </section>
+        </div> : null}
 
         <main className="flex-1 px-4 pb-24 pt-6 sm:px-6 lg:px-10 lg:py-8">{children}</main>
       </div>

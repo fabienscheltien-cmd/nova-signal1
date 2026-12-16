@@ -26,6 +26,7 @@ export type Deal = {
   amount: number;
   currency: string;
   stage: string;
+  loss_reason: string | null;
   close_date: string | null;
   company_id: string | null;
   contact_id: string | null;

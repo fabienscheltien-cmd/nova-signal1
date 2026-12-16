@@ -153,6 +153,125 @@ export type Database = {
           },
         ]
       }
+      contract_events: {
+        Row: {
+          contract_id: string
+          created_at: string
+          id: string
+          owner_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          contract_id: string
+          created_at?: string
+          id?: string
+          owner_id?: string
+          status: string
+        }
+        Update: {
+          contract_id?: string
+          created_at?: string
+          id?: string
+          owner_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contract_events_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contracts: {
+        Row: {
+          amount: number
+          company_id: string | null
+          contact_id: string | null
+          created_at: string
+          currency: string
+          end_date: string | null
+          file_url: string | null
+          id: string
+          notes: string | null
+          notice_period_days: number
+          opportunity_id: string | null
+          owner_id: string
+          reference: string
+          renewal: string
+          signed_at: string | null
+          start_date: string | null
+          status: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          company_id?: string | null
+          contact_id?: string | null
+          created_at?: string
+          currency?: string
+          end_date?: string | null
+          file_url?: string | null
+          id?: string
+          notes?: string | null
+          notice_period_days?: number
+          opportunity_id?: string | null
+          owner_id?: string
+          reference?: string
+          renewal?: string
+          signed_at?: string | null
+          start_date?: string | null
+          status?: string
+          title: string
+        }
+        Update: {
+          amount?: number
+          company_id?: string | null
+          contact_id?: string | null
+          created_at?: string
+          currency?: string
+          end_date?: string | null
+          file_url?: string | null
+          id?: string
+          notes?: string | null
+          notice_period_days?: number
+          opportunity_id?: string | null
+          owner_id?: string
+          reference?: string
+          renewal?: string
+          signed_at?: string | null
+          start_date?: string | null
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contracts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contracts_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contracts_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "deals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       deals: {
         Row: {
           amount: number
@@ -162,6 +281,7 @@ export type Database = {
           created_at: string
           currency: string
           id: string
+          loss_reason: string | null
           owner_id: string
           stage: string
           title: string
@@ -175,6 +295,7 @@ export type Database = {
           created_at?: string
           currency?: string
           id?: string
+          loss_reason?: string | null
           owner_id?: string
           stage?: string
           title: string
@@ -187,6 +308,7 @@ export type Database = {
           created_at?: string
           currency?: string
           id?: string
+          loss_reason?: string | null
           owner_id?: string
           stage?: string
           title?: string

@@ -1,7 +1,9 @@
 const LABELS: Record<string, string> = {
   lead: "Prospect", contacté: "Contacté", "en discussion": "En discussion", client: "Client",
   nouveau: "Nouveau", qualifié: "Qualifié", proposition: "Proposition", négociation: "Négociation",
-  gagné: "Gagné", perdu: "Perdu", brouillon: "Brouillon", envoyé: "Envoyé",
+  gagné: "Gagné", perdu: "Perdu", brouillon: "Brouillon", envoyé: "Envoyé", envoye: "Envoyé",
+  en_attente_signature: "En attente de signature", signe: "Signé", expire: "Expiré", resilie: "Résilié",
+  aucun: "Aucun", tacite: "Tacite", manuel: "Manuel",
   linkedin: "LinkedIn", manuel: "Manuel", internet: "Internet", google: "Google", google_news: "Google Actualités",
 };
 

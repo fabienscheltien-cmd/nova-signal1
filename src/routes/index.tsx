@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Building2, Mail, Newspaper, Users } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
+import { TaskOverview } from "@/components/TaskOverview";
 import { fetchCompanies, fetchContacts, fetchDeals, fetchDrafts, fetchNews } from "@/lib/crm";
 
 export const Route = createFileRoute("/")({
@@ -104,6 +105,10 @@ function Dashboard() {
             ) : null}
           </ul>
         </div>
+      </div>
+
+      <div className="mt-6">
+        <TaskOverview />
       </div>
     </AppShell>
   );
