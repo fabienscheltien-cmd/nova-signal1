@@ -1,6 +1,8 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Building2,
+  FileText,
+  ShieldCheck,
   CalendarClock,
   LayoutDashboard,
   LogOut,
@@ -16,6 +18,7 @@ import { useState, type ReactNode } from "react";
 import logoAsset from "@/assets/nova-serenity-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { useAcces } from "@/lib/useAcces";
 import { useRequireAuth } from "@/lib/useAuth";
 
 const NAV = [
@@ -27,6 +30,9 @@ const NAV = [
   { to: "/actualites", label: "Actualités", icon: Newspaper },
   { to: "/emails", label: "Emails IA", icon: Mail },
 ] as const;
+
+const NAV_CONTRATS = { to: "/contrats", label: "Contrats", icon: FileText } as const;
+const NAV_ADMIN = { to: "/admin", label: "Administration", icon: ShieldCheck } as const;
 
 const MOBILE_NAV = [
   { to: "/", label: "Accueil", icon: LayoutDashboard },
@@ -55,11 +61,28 @@ export function AppShell({
   const { session, loading } = useRequireAuth();
   const navigate = useNavigate();
   const [moreOpen, setMoreOpen] = useState(false);
+  const droits = useAcces();
+  const nav = [...NAV, ...(droits.contrats ? [NAV_CONTRATS] : []), ...(droits.superAdmin ? [NAV_ADMIN] : [])];
+  const plus = [...MORE_NAV, ...(droits.contrats ? [NAV_CONTRATS] : []), ...(droits.superAdmin ? [NAV_ADMIN] : [])];
 
-  if (loading || !session) {
+  if (loading || !session || droits.chargement) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <p className="text-sm text-muted-foreground">Chargement…</p>
+      </div>
+    );
+  }
+
+  if (droits.bloque) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center">
+        <h1 className="font-display text-2xl font-semibold">Accès non autorisé</h1>
+        <p className="max-w-md text-sm text-muted-foreground">
+          Votre compte n'a pas (ou plus) d'accès à Nova Signal. Contactez un super administrateur pour qu'il vous donne les droits.
+        </p>
+        <Button variant="outline" onClick={async () => { await supabase.auth.signOut(); void navigate({ to: "/auth" }); }}>
+          Se déconnecter
+        </Button>
       </div>
     );
   }
@@ -76,7 +99,7 @@ export function AppShell({
         </div>
 
         <nav className="mt-9 flex flex-1 flex-col gap-1.5">
-          {NAV.map(({ to, label, icon: Icon }) => (
+          {nav.map(({ to, label, icon: Icon }) => (
             <Link
               key={to}
               to={to}
@@ -135,7 +158,7 @@ export function AppShell({
               <button type="button" aria-label="Fermer le menu" className="flex min-h-11 min-w-11 items-center justify-center" onClick={() => setMoreOpen(false)}><X className="size-5" /></button>
             </div>
             <nav className="grid gap-2" aria-label="Sections supplémentaires">
-              {MORE_NAV.map(({ to, label, icon: Icon }) => <Link key={to} to={to} onClick={() => setMoreOpen(false)} className="flex min-h-12 items-center gap-3 rounded-lg border border-border px-4 text-sm font-medium text-foreground"><Icon className="size-5 text-primary" />{label}</Link>)}
+              {plus.map(({ to, label, icon: Icon }) => <Link key={to} to={to} onClick={() => setMoreOpen(false)} className="flex min-h-12 items-center gap-3 rounded-lg border border-border px-4 text-sm font-medium text-foreground"><Icon className="size-5 text-primary" />{label}</Link>)}
             </nav>
           </section>
         </div> : null}

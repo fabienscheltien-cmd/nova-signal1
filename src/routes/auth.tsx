@@ -142,12 +142,12 @@ function AuthPage() {
           Continuer avec Google
         </button> : null}
 
-        <button
-          onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setResetSent(false); }}
+        {mode === "forgot" ? <button
+          onClick={() => { setMode("signin"); setResetSent(false); }}
           className="mt-6 w-full text-center text-xs text-muted-foreground hover:text-foreground"
         >
-          {mode === "forgot" ? "Retour à la connexion" : mode === "signin" ? "Pas encore de compte ? S'inscrire" : "Déjà inscrit ? Se connecter"}
-        </button>
+          Retour à la connexion
+        </button> : <p className="mt-6 text-center text-xs text-muted-foreground">Les comptes sont créés par un super administrateur.</p>}
       </div>
     </div>
   );

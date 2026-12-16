@@ -11,14 +11,18 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ActualitesRouteImport } from './routes/actualites'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactsRouteImport } from './routes/contacts'
+import { Route as ContratsRouteImport } from './routes/contrats'
 import { Route as EmailsRouteImport } from './routes/emails'
 import { Route as EntreprisesRouteImport } from './routes/entreprises'
 import { Route as PipelineRouteImport } from './routes/pipeline'
 import { Route as RelancesRouteImport } from './routes/relances'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ContactsIdRouteImport } from './routes/contacts_.$id'
+import { Route as ContratsIdRouteImport } from './routes/contrats_.$id'
+import { Route as ContratsNouveauRouteImport } from './routes/contrats_.nouveau'
 import { Route as EntreprisesIdRouteImport } from './routes/entreprises.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -31,6 +35,11 @@ const ActualitesRoute = ActualitesRouteImport.update({
   path: '/actualites',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -39,6 +48,11 @@ const AuthRoute = AuthRouteImport.update({
 const ContactsRoute = ContactsRouteImport.update({
   id: '/contacts',
   path: '/contacts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContratsRoute = ContratsRouteImport.update({
+  id: '/contrats',
+  path: '/contrats',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EmailsRoute = EmailsRouteImport.update({
@@ -71,6 +85,16 @@ const ContactsIdRoute = ContactsIdRouteImport.update({
   path: '/contacts/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContratsIdRoute = ContratsIdRouteImport.update({
+  id: '/contrats_/$id',
+  path: '/contrats/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContratsNouveauRoute = ContratsNouveauRouteImport.update({
+  id: '/contrats_/nouveau',
+  path: '/contrats/nouveau',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EntreprisesIdRoute = EntreprisesIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -80,41 +104,53 @@ const EntreprisesIdRoute = EntreprisesIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/actualites': typeof ActualitesRoute
+  '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/contacts': typeof ContactsRoute
+  '/contrats': typeof ContratsRoute
   '/emails': typeof EmailsRoute
   '/entreprises': typeof EntreprisesRouteWithChildren
   '/pipeline': typeof PipelineRoute
   '/relances': typeof RelancesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/contacts/$id': typeof ContactsIdRoute
+  '/contrats/$id': typeof ContratsIdRoute
+  '/contrats/nouveau': typeof ContratsNouveauRoute
   '/entreprises/$id': typeof EntreprisesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/actualites': typeof ActualitesRoute
+  '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/contacts': typeof ContactsRoute
+  '/contrats': typeof ContratsRoute
   '/emails': typeof EmailsRoute
   '/entreprises': typeof EntreprisesRouteWithChildren
   '/pipeline': typeof PipelineRoute
   '/relances': typeof RelancesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/contacts/$id': typeof ContactsIdRoute
+  '/contrats/$id': typeof ContratsIdRoute
+  '/contrats/nouveau': typeof ContratsNouveauRoute
   '/entreprises/$id': typeof EntreprisesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/actualites': typeof ActualitesRoute
+  '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/contacts': typeof ContactsRoute
+  '/contrats': typeof ContratsRoute
   '/emails': typeof EmailsRoute
   '/entreprises': typeof EntreprisesRouteWithChildren
   '/pipeline': typeof PipelineRoute
   '/relances': typeof RelancesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/contacts_/$id': typeof ContactsIdRoute
+  '/contrats_/$id': typeof ContratsIdRoute
+  '/contrats_/nouveau': typeof ContratsNouveauRoute
   '/entreprises/$id': typeof EntreprisesIdRoute
 }
 export interface FileRouteTypes {
@@ -122,54 +158,70 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/actualites'
+    | '/admin'
     | '/auth'
     | '/contacts'
+    | '/contrats'
     | '/emails'
     | '/entreprises'
     | '/pipeline'
     | '/relances'
     | '/reset-password'
     | '/contacts/$id'
+    | '/contrats/$id'
+    | '/contrats/nouveau'
     | '/entreprises/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/actualites'
+    | '/admin'
     | '/auth'
     | '/contacts'
+    | '/contrats'
     | '/emails'
     | '/entreprises'
     | '/pipeline'
     | '/relances'
     | '/reset-password'
     | '/contacts/$id'
+    | '/contrats/$id'
+    | '/contrats/nouveau'
     | '/entreprises/$id'
   id:
     | '__root__'
     | '/'
     | '/actualites'
+    | '/admin'
     | '/auth'
     | '/contacts'
+    | '/contrats'
     | '/emails'
     | '/entreprises'
     | '/pipeline'
     | '/relances'
     | '/reset-password'
     | '/contacts_/$id'
+    | '/contrats_/$id'
+    | '/contrats_/nouveau'
     | '/entreprises/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ActualitesRoute: typeof ActualitesRoute
+  AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
   ContactsRoute: typeof ContactsRoute
+  ContratsRoute: typeof ContratsRoute
   EmailsRoute: typeof EmailsRoute
   EntreprisesRoute: typeof EntreprisesRouteWithChildren
   PipelineRoute: typeof PipelineRoute
   RelancesRoute: typeof RelancesRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ContactsIdRoute: typeof ContactsIdRoute
+  ContratsIdRoute: typeof ContratsIdRoute
+  ContratsNouveauRoute: typeof ContratsNouveauRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -188,6 +240,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ActualitesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -200,6 +259,13 @@ declare module '@tanstack/react-router' {
       path: '/contacts'
       fullPath: '/contacts'
       preLoaderRoute: typeof ContactsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contrats': {
+      id: '/contrats'
+      path: '/contrats'
+      fullPath: '/contrats'
+      preLoaderRoute: typeof ContratsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/emails': {
@@ -244,6 +310,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contrats_/$id': {
+      id: '/contrats_/$id'
+      path: '/contrats/$id'
+      fullPath: '/contrats/$id'
+      preLoaderRoute: typeof ContratsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contrats_/nouveau': {
+      id: '/contrats_/nouveau'
+      path: '/contrats/nouveau'
+      fullPath: '/contrats/nouveau'
+      preLoaderRoute: typeof ContratsNouveauRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/entreprises/$id': {
       id: '/entreprises/$id'
       path: '/$id'
@@ -269,14 +349,18 @@ const EntreprisesRouteWithChildren = EntreprisesRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ActualitesRoute: ActualitesRoute,
+  AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
   ContactsRoute: ContactsRoute,
+  ContratsRoute: ContratsRoute,
   EmailsRoute: EmailsRoute,
   EntreprisesRoute: EntreprisesRouteWithChildren,
   PipelineRoute: PipelineRoute,
   RelancesRoute: RelancesRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ContactsIdRoute: ContactsIdRoute,
+  ContratsIdRoute: ContratsIdRoute,
+  ContratsNouveauRoute: ContratsNouveauRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

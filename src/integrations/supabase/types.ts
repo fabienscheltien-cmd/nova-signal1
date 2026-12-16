@@ -14,6 +14,13 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_users: {
+        Row: { acces: string; actif: boolean; created_at: string; created_by: string | null; email: string; role: string; user_id: string }
+        ComputedFields: never
+        Insert: { acces?: string; actif?: boolean; created_at?: string; created_by?: string | null; email: string; role?: string; user_id: string }
+        Update: { acces?: string; actif?: boolean; created_at?: string; created_by?: string | null; email?: string; role?: string; user_id?: string }
+        Relationships: []
+      }
       companies: {
         Row: {
           created_at: string
@@ -186,6 +193,13 @@ export type Database = {
           },
         ]
       }
+      contract_milestones_done: {
+        Row: { created_at: string; id: string; identifiant: string; owner_id: string }
+        ComputedFields: never
+        Insert: { created_at?: string; id?: string; identifiant: string; owner_id?: string }
+        Update: { created_at?: string; id?: string; identifiant?: string; owner_id?: string }
+        Relationships: []
+      }
       contracts: {
         Row: {
           amount: number
@@ -206,6 +220,31 @@ export type Database = {
           start_date: string | null
           status: string
           title: string
+          client_nom: string | null
+          site: string | null
+          activite: string | null
+          cle: string | null
+          montant_ht: number | null
+          periodicite: string | null
+          duree_mois: number | null
+          reconduction_tacite: boolean | null
+          duree_reconduction_mois: number | null
+          preavis_denonciation_jours: number | null
+          date_limite_denonciation: string | null
+          indice: string | null
+          formule: string | null
+          date_revision: string | null
+          indice_reference: string | null
+          preuves: Json
+          pilotage: Json | null
+          points_a_verifier: Json
+          type_document: string
+          numero_avenant: number | null
+          contrat_parent: string | null
+          parent_id: string | null
+          groupe_origine: string | null
+          fichier_origine: string | null
+          courant: boolean
         }
         ComputedFields: never
         Insert: {
@@ -227,6 +266,31 @@ export type Database = {
           start_date?: string | null
           status?: string
           title: string
+          client_nom?: string | null
+          site?: string | null
+          activite?: string | null
+          cle?: string | null
+          montant_ht?: number | null
+          periodicite?: string | null
+          duree_mois?: number | null
+          reconduction_tacite?: boolean | null
+          duree_reconduction_mois?: number | null
+          preavis_denonciation_jours?: number | null
+          date_limite_denonciation?: string | null
+          indice?: string | null
+          formule?: string | null
+          date_revision?: string | null
+          indice_reference?: string | null
+          preuves?: Json
+          pilotage?: Json | null
+          points_a_verifier?: Json
+          type_document?: string
+          numero_avenant?: number | null
+          contrat_parent?: string | null
+          parent_id?: string | null
+          groupe_origine?: string | null
+          fichier_origine?: string | null
+          courant?: boolean
         }
         Update: {
           amount?: number
@@ -247,6 +311,31 @@ export type Database = {
           start_date?: string | null
           status?: string
           title?: string
+          client_nom?: string | null
+          site?: string | null
+          activite?: string | null
+          cle?: string | null
+          montant_ht?: number | null
+          periodicite?: string | null
+          duree_mois?: number | null
+          reconduction_tacite?: boolean | null
+          duree_reconduction_mois?: number | null
+          preavis_denonciation_jours?: number | null
+          date_limite_denonciation?: string | null
+          indice?: string | null
+          formule?: string | null
+          date_revision?: string | null
+          indice_reference?: string | null
+          preuves?: Json
+          pilotage?: Json | null
+          points_a_verifier?: Json
+          type_document?: string
+          numero_avenant?: number | null
+          contrat_parent?: string | null
+          parent_id?: string | null
+          groupe_origine?: string | null
+          fichier_origine?: string | null
+          courant?: boolean
         }
         Relationships: [
           {
@@ -516,7 +605,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      has_contract_access: { Args: never; Returns: boolean }
       import_contacts: { Args: { rows: Json }; Returns: Json }
+      is_super_admin: { Args: never; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

@@ -12,7 +12,7 @@ describe("contrats", () => {
     expect(contractMatchesTab({ status: "en_attente_signature", end_date: null }, "en_attente", "2026-12-16")).toBe(true);
     expect(contractMatchesTab({ status: "signe", end_date: null }, "en_attente", "2026-12-16")).toBe(false);
   });
-  test("le renouvellement est préparé 30 jours avant le préavis", () => {
-    expect(renewalTaskDate("2027-06-30", 60)).toBe("2027-03-02");
+  test("le renouvellement est préparé 30 jours avant le préavis (fin − préavis − 30 j, comme le déclencheur SQL)", () => {
+    expect(renewalTaskDate("2027-06-30", 60)).toBe("2027-04-01");
   });
 });
