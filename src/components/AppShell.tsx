@@ -2,7 +2,6 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Building2,
   CalendarClock,
-  FileText,
   LayoutDashboard,
   LogOut,
   Mail,

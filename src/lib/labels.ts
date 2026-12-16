@@ -3,7 +3,7 @@ const LABELS: Record<string, string> = {
   nouveau: "Nouveau", qualifié: "Qualifié", proposition: "Proposition", négociation: "Négociation",
   gagné: "Gagné", perdu: "Perdu", brouillon: "Brouillon", envoyé: "Envoyé", envoye: "Envoyé",
   en_attente_signature: "En attente de signature", signe: "Signé", expire: "Expiré", resilie: "Résilié",
-  aucun: "Aucun", tacite: "Tacite", manuel: "Manuel",
+  aucun: "Aucun", tacite: "Tacite",
   linkedin: "LinkedIn", manuel: "Manuel", internet: "Internet", google: "Google", google_news: "Google Actualités",
 };
 
