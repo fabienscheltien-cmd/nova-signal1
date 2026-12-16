@@ -7,6 +7,8 @@ import { AppShell } from "@/components/AppShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { TaskDialog, type TaskDraft } from "@/components/TaskDialog";
 import { TaskOverview } from "@/components/TaskOverview";
+import { VocalContact } from "@/components/VocalContact";
+import { LIBELLES_RUBRIQUES, RUBRIQUES } from "@/lib/audio.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { CONTACT_STATUSES, fetchContacts } from "@/lib/crm";
 import { labelFor } from "@/lib/labels";
@@ -40,11 +42,20 @@ function ContactDetail() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("contact_interactions")
-        .select("id, kind, occurred_at, summary")
+        .select("id, kind, occurred_at, summary, raw_transcript")
         .eq("contact_id", id)
         .order("occurred_at", { ascending: false });
       if (error) throw error;
       return data;
+    },
+  });
+  const memoire = useQuery({
+    queryKey: ["memoire", id],
+    enabled: Boolean(contact),
+    queryFn: async () => {
+      const { data, error } = await supabase.from("contacts").select("memory").eq("id", id).maybeSingle();
+      if (error) throw error;
+      return (data?.memory ?? {}) as Record<string, unknown>;
     },
   });
   const add = useMutation({
@@ -90,8 +101,15 @@ function ContactDetail() {
           <section className="panel p-5">
             <h2 className="font-display text-lg text-foreground">Échanges</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Dernier échange : {last ? new Date(last.occurred_at).toLocaleString("fr-FR") : "aucun pour l'instant"}
+              Dernier échange : {last ? new Date(last.occurred_at).toLocaleDateString("fr-FR") : "aucun pour l'instant"}
             </p>
+            {(interactions.data ?? []).length ? (
+              <div className="mt-4 rounded-lg bg-muted p-3 text-sm">
+                <p className="font-medium">Derniers échanges</p>
+                <ul className="mt-1 space-y-1">{(interactions.data ?? []).slice(0, 3).map((i) => <li key={i.id}><span className="text-xs text-muted-foreground">{new Date(i.occurred_at).toLocaleDateString("fr-FR")}</span> — <span className="whitespace-pre-wrap break-words">{i.summary.length > 220 ? `${i.summary.slice(0, 220)}…` : i.summary}</span></li>)}</ul>
+              </div>
+            ) : null}
+            <div className="mt-4"><VocalContact contactId={id} /></div>
             <form className="mt-4 flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); if (note.trim()) add.mutate(); }}>
               <label htmlFor="note" className="text-sm font-medium text-foreground">Compte rendu de l'échange</label>
               <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={10000}
@@ -104,8 +122,9 @@ function ContactDetail() {
             <ul className="mt-5 space-y-3">
               {(interactions.data ?? []).map((interaction) => (
                 <li key={interaction.id} className="rounded-lg border border-border p-3">
-                  <p className="text-xs text-muted-foreground">{new Date(interaction.occurred_at).toLocaleString("fr-FR")}</p>
-                  <p className="mt-1 whitespace-pre-wrap break-words text-sm text-foreground">{interaction.summary}</p>
+                  <p className="text-xs text-muted-foreground">{new Date(interaction.occurred_at).toLocaleDateString("fr-FR")}</p>
+                  <p className="mt-1 whitespace-pre-wrap break-words text-sm text-foreground">{interaction.kind === "audio" ? "🎙 " : ""}{interaction.summary}</p>
+                  {interaction.raw_transcript ? <details className="mt-2 text-sm"><summary className="cursor-pointer text-primary">Transcription</summary><p className="mt-1 whitespace-pre-wrap break-words text-muted-foreground">{interaction.raw_transcript}</p></details> : null}
                 </li>
               ))}
             </ul>
@@ -126,7 +145,10 @@ function ContactDetail() {
             <TaskOverview contactId={contact.id} />
             <aside className="panel p-5">
               <h2 className="font-display text-lg text-foreground">Mémoire relationnelle</h2>
-              <p className="mt-2 text-sm text-muted-foreground">Notes vocales et mémoire relationnelle IA : à venir.</p>
+              {RUBRIQUES.every((r) => !Array.isArray(memoire.data?.[r]) || (memoire.data?.[r] as unknown[]).length === 0)
+                ? <p className="mt-2 text-sm text-muted-foreground">Vide pour l'instant : elle se remplit à chaque échange vocal.</p>
+                : RUBRIQUES.map((r) => { const l = memoire.data?.[r]; return Array.isArray(l) && l.length ? (
+                  <div key={r} className="mt-3"><h3 className="text-sm font-semibold">{LIBELLES_RUBRIQUES[r]}</h3><ul className="mt-1 list-disc pl-5 text-sm">{l.map((x, k) => <li key={k} className="break-words">{String(x)}</li>)}</ul></div>) : null; })}
             </aside>
           </div>
         </div>
