@@ -29,3 +29,13 @@ Dans l'application (bandeau « À traiter », page Relances, boutons Fait / Repo
 - Transcription : l'application appelle déjà la passerelle IA de Lovable (`ai.gateway.lovable.dev`, modèle Gemini) pour les e-mails. À tester : l'envoi d'audio à cette passerelle (entrée audio) et son coût en crédits. Si indisponible, il faudra un autre service de transcription.
 - Stockage de l'audio dans le bucket privé existant ; vérifier les droits d'accès (étape « stockage privé » de la feuille de route, non cochée).
 - Les tables `contact_interactions` (audio_path, raw_transcript, summary, insights) et `contacts.memory` existent déjà.
+
+## Choix de la transcription (décision du 2026-12-16)
+
+- Service retenu : Groq, API Whisper (formule gratuite, petit volume), appelée côté serveur uniquement.
+- Secret : `GROQ_API_KEY` dans les secrets serveur ; jamais dans le code, le dépôt ou le chat.
+- Sortie demandée : `verbose_json` (segments horodatés), langue `fr`.
+- Contraintes : fichier ≤ 25 Mo en gratuit → découpage en tranches avec décalage des horodatages ; minimum facturé 10 s par requête.
+- À vérifier avant usage réel : plafond quotidien d'audio (sources contradictoires, voir la console Groq), conditions de traitement des données du plan gratuit.
+- Consentement / RGPD : reporté à la demande de l'utilisateur ; à traiter avant d'enregistrer de vrais clients.
+- Alternatives notées : Deepgram (crédit unique 200 $), AssemblyAI (crédit unique 50 $), Gemini (gratuité audio non vérifiée).
