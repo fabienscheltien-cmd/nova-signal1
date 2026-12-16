@@ -7,6 +7,8 @@ declare module "bun:test" {
     toHaveLength(expected: number): void;
     toBeLessThanOrEqual(expected: number): void;
     toThrow(): void;
+    toBeGreaterThan(expected: number): void;
+    toBeGreaterThanOrEqual(expected: number): void;
   };
   export function describe(name: string, fn: () => void): void;
   export function test(name: string, fn: () => void | Promise<void>): void;

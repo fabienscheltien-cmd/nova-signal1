@@ -200,7 +200,7 @@ export function analyserTexte(texte: string, aujourdhui: IsoDate = new Date().to
     }
   } else points.push("Préavis de dénonciation non trouvé : à saisir.");
 
-  const [pIdx] = premiere(phs, [rx(String.raw`index(?:ation|[ée]e?s?|er)\b|revalorisation|clause de r[ée]vision|r[ée]vis[ée]e?s?\s+(?:chaque|annuellement)|\bsyntec\b`)]);
+  const [pIdx] = premiere(phs, [rx(String.raw`index(?:ation|[ée]e?s?|er)(?![\p{L}\p{N}_])|revalorisation|clause de r[ée]vision|r[ée]vis[ée]e?s?\s+(?:chaque|annuellement)|\bsyntec\b`)]);
   const idx: Record<string, string | null> = { indice: null, formule: null, date_revision: null, indice_reference: null };
   if (pIdx) {
     preuves["indexation"] = coupe(pIdx);
