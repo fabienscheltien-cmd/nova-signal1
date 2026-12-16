@@ -1,0 +1,49 @@
+// Analyse approfondie d'un contrat par IA (passerelle IA Lovable). Complète les règles de conformite.ts.
+// Garde-fous : chaque point doit citer un extrait RÉEL du contrat (sinon écarté) et ne peut citer comme référence
+// légale que les articles de la liste vérifiée (ARTICLES). Indicatif, sans valeur de conseil juridique.
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { ARTICLES } from "@/lib/contrat/conformite";
+import { filtrerPoints } from "@/lib/contrat/analyse-ia";
+
+export type { PointIA } from "@/lib/contrat/analyse-ia";
+
+const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
+const MODELE = "google/gemini-3.7-flash";
+const MAX_TEXTE = 60000;
+
+export const analyserContratIA = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ texte: z.string().min(50).max(MAX_TEXTE * 2), donnees: z.string().max(20000).default("") }))
+  .handler(async ({ data, context }) => {
+    const { data: ok, error } = await context.supabase.rpc("has_contract_access");
+    if (error || ok !== true) throw new Error("Accès aux contrats requis.");
+    const cle = process.env["LOVABLE_API_KEY"];
+    if (!cle) throw new Error("Service IA indisponible : clé manquante.");
+    const texte = data.texte.slice(0, MAX_TEXTE);
+    const references = Object.entries(ARTICLES).map(([k, [lib]]) => `- ${k} : ${lib}`).join("\n");
+    const systeme = [
+      "Tu es un relecteur de contrats commerciaux de droit français. Tu aides à repérer des alertes, incohérences et questions, sans donner de conseil juridique.",
+      "Cherche surtout : dates ou durées contradictoires, montants ou périodicités incohérents avec les données extraites, préavis et reconduction ambigus,",
+      "indexation sans indice ou date, pénalités ou responsabilité déséquilibrées, clauses d'exclusivité, résiliation unilatérale, renvois à des annexes absentes, parties ou sites mal identifiés.",
+      "Règles strictes : n'invente rien ; chaque point DOIT citer en « extrait » une phrase copiée mot pour mot du contrat ; au plus 15 points, les plus importants ;",
+      "« reference » : l'une des clés ci-dessous si elle s'applique réellement, sinon null. N'écris jamais un numéro d'article hors de cette liste.",
+      references,
+      'Réponds UNIQUEMENT par du JSON : {"points":[{"niveau":"risque|verifier","categorie":"Dates|Montant|Préavis|Indexation|Responsabilité|Résiliation|Équilibre|Parties|Autre","titre":"…","probleme":"…","extrait":"phrase exacte du contrat","question":"question à poser ou vérification à faire","reference":"clé ou null"}]}',
+    ].join("\n");
+    const utilisateur = `Données extraites (à confronter au texte) :\n${data.donnees || "(aucune)"}\n\nTexte du contrat :\n${texte}`;
+    const res = await fetch(GATEWAY, {
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${cle}` },
+      body: JSON.stringify({ model: MODELE, messages: [{ role: "system", content: systeme }, { role: "user", content: utilisateur }] }),
+    });
+    if (res.status === 429) throw new Error("Limite de requêtes IA atteinte, réessayez dans un instant.");
+    if (res.status === 402) throw new Error("Crédits IA épuisés : ajoutez des crédits dans Lovable.");
+    if (!res.ok) throw new Error(`Erreur IA (${res.status}).`);
+    const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
+    const contenu = (json.choices?.[0]?.message?.content ?? "").replace(/^```(?:json)?\s*|\s*```$/g, "").trim();
+    let brut: unknown;
+    try { brut = JSON.parse(contenu); } catch { throw new Error("L'IA n'a pas renvoyé un résultat exploitable : relancez l'analyse."); }
+    const { points, ecartes } = filtrerPoints(brut, texte);
+    return { points, ecartes, tronque: data.texte.length > MAX_TEXTE };
+  });

@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
@@ -15,6 +16,7 @@ import { analyserTexte } from "@/lib/contrat/prefill";
 import { ACTIVITES, analyserLot, PERIODICITES, valider, type ContratJSON, type ResultatAnalyse } from "@/lib/contrat/schema";
 import { telecharger } from "@/lib/contrat/telecharger";
 import { localDate } from "@/lib/tasks";
+import { analyserContratIA, type PointIA } from "@/lib/analyse-contrat.functions";
 import { useAuth } from "@/lib/useAuth";
 
 export const Route = createFileRoute("/contrats_/nouveau")({
@@ -42,6 +44,9 @@ function Assistant() {
   const [lignes, setLignes] = useState<LigneScission[]>([]);
   const [conformite, setConformite] = useState<Constat[] | null>(null);
   const [enCours, setEnCours] = useState(false);
+  const lancerIA = useServerFn(analyserContratIA);
+  const [ia, setIa] = useState<{ points: PointIA[]; ecartes: number; tronque: boolean } | null>(null);
+  const [iaEnCours, setIaEnCours] = useState(false);
   const [fait, setFait] = useState<{ contrats: ContratJSON[] } | null>(null);
 
   const choisir = (r: ResultatAnalyse[], index = 0) => {
@@ -183,6 +188,31 @@ function Assistant() {
             <Link to="/contrats" className="inline-flex min-h-11 items-center px-4 text-sm text-muted-foreground">Annuler</Link>
           </div>
           {fait ? <p className="mt-2 text-sm text-muted-foreground">Enregistré.</p> : null}
+        </section>
+      ) : null}
+
+      {texte ? (
+        <section className="panel p-4">
+          <h2 className="font-display text-lg font-semibold">4. Analyse approfondie (IA)</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Relecture par IA : incohérences, points déséquilibrés, questions à poser. Le texte du contrat est envoyé au service IA. Chaque point cite un extrait réel du contrat ; ce n'est pas un conseil juridique.</p>
+          <button disabled={iaEnCours} className="mt-3 min-h-11 rounded-lg border border-border px-4 text-sm disabled:opacity-50" onClick={async () => {
+            setIaEnCours(true);
+            try { setIa(await lancerIA({ data: { texte, donnees: edit ? JSON.stringify({ ...edit, preuves: undefined }) : "" } })); }
+            catch (e) { toast.error(e instanceof Error ? e.message : "Analyse impossible."); } finally { setIaEnCours(false); }
+          }}>{iaEnCours ? "Analyse en cours…" : ia ? "Relancer l'analyse" : "Lancer l'analyse approfondie"}</button>
+          {ia ? (
+            <div className="mt-3 text-sm">
+              {!ia.points.length ? <p>Aucun point retenu par l'IA.</p> : <ul className="space-y-3">{ia.points.map((p, k) => <li key={k} className="rounded-lg border border-border p-3">
+                <p className="font-semibold">{p.niveau === "risque" ? "🔴" : "🟠"} {p.categorie} – {p.titre}</p>
+                <p className="mt-1">{p.probleme}</p>
+                <blockquote className="mt-1 border-l-2 border-border pl-2 text-xs">« {p.extrait} »</blockquote>
+                {p.question ? <p className="mt-1 text-muted-foreground">À vérifier : {p.question}</p> : null}
+                {p.reference ? <a href={p.reference[1]} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs text-primary">{p.reference[0]}</a> : null}
+              </li>)}</ul>}
+              {ia.ecartes ? <p className="mt-2 text-xs text-muted-foreground">{ia.ecartes} point(s) écarté(s) : l'extrait cité n'a pas été retrouvé dans le contrat.</p> : null}
+              {ia.tronque ? <p className="mt-1 text-xs text-muted-foreground">Contrat très long : seule la première partie a été analysée.</p> : null}
+            </div>
+          ) : null}
         </section>
       ) : null}
 
