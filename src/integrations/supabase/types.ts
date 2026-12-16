@@ -236,6 +236,7 @@ export type Database = {
           date_revision: string | null
           indice_reference: string | null
           preuves: Json
+          pilotage: Json | null
           points_a_verifier: Json
           type_document: string
           numero_avenant: number | null
@@ -281,6 +282,7 @@ export type Database = {
           date_revision?: string | null
           indice_reference?: string | null
           preuves?: Json
+          pilotage?: Json | null
           points_a_verifier?: Json
           type_document?: string
           numero_avenant?: number | null
@@ -325,6 +327,7 @@ export type Database = {
           date_revision?: string | null
           indice_reference?: string | null
           preuves?: Json
+          pilotage?: Json | null
           points_a_verifier?: Json
           type_document?: string
           numero_avenant?: number | null

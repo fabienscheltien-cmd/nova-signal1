@@ -123,11 +123,11 @@ describe("conformité (droit français, règles)", () => {
   });
 });
 
-import { filtrerPoints } from "../lib/contrat/analyse-ia";
+import { filtrerResultat } from "../lib/contrat/analyse-ia";
 describe("analyse IA : garde-fous", () => {
   const texte = "Le présent contrat est conclu pour une durée de trois ans. Le préavis est de trois mois.";
   test("écarte un point dont l'extrait n'est pas dans le contrat", () => {
-    const r = filtrerPoints({ points: [
+    const r = filtrerResultat({ points: [
       { niveau: "risque", titre: "Durée", extrait: "pour une durée de trois ans", reference: "cc1171" },
       { niveau: "risque", titre: "Inventé", extrait: "clause de non-concurrence de dix ans", reference: null },
     ] }, texte);
@@ -135,7 +135,7 @@ describe("analyse IA : garde-fous", () => {
     expect(r.ecartes).toBe(1);
   });
   test("ignore une référence légale hors de la liste vérifiée", () => {
-    const r = filtrerPoints({ points: [{ niveau: "verifier", titre: "Préavis", extrait: "Le préavis est de trois mois", reference: "cc9999" }] }, texte);
+    const r = filtrerResultat({ points: [{ niveau: "verifier", titre: "Préavis", extrait: "Le préavis est de trois mois", reference: "cc9999" }] }, texte);
     expect(r.points[0]?.reference).toBeNull();
   });
 });

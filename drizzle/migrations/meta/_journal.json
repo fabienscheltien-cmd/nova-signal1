@@ -57,6 +57,13 @@
       "when": 1797600000000,
       "tag": "0007_acces_super_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797700000000,
+      "tag": "0008_contrats_pilotage",
+      "breakpoints": true
     }
   ]
 }

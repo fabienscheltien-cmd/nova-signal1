@@ -14,6 +14,7 @@ export type Situation = {
 };
 
 export const THEME_FIN = "Fin de contrat";
+export const THEME_FIN_TACITE = "Fin de contrat / renouvellement";
 export const THEME_REVISION = "Revalorisation";
 export const THEME_DENONCIATION = "Dénonciation";
 export const DELAIS_FIN = [["fin_6m", 6, "dans 6 mois"], ["fin_3m", 3, "dans 3 mois"]] as const;
@@ -78,7 +79,7 @@ export function calculerAlertes(sit: Situation): Alerte[] {
       origine: sit.groupe_origine, intitule, client: sit.client, siteActivite, resume: resume.join(", ") };
   };
   const sortie: Alerte[] = [];
-  if (echeance) for (const [t, m, d] of DELAIS_FIN) sortie.push(alerte(t, ajouterMois(echeance, -m), THEME_FIN, d));
+  if (echeance) for (const [t, m, d] of DELAIS_FIN) sortie.push(alerte(t, ajouterMois(echeance, -m), sit.reconduction_tacite ? THEME_FIN_TACITE : THEME_FIN, d));
   if (revision) for (const [t, m, d] of DELAIS_REVISION) sortie.push(alerte(t, ajouterMois(revision, -m), THEME_REVISION, d));
   if (limite) {
     sortie.push(alerte("denonciation_1m", ajouterMois(limite, -1), THEME_DENONCIATION, "dans 1 mois"));

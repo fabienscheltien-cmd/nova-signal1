@@ -8,10 +8,10 @@ import type { ContratJSON } from "./schema";
 import { situations } from "./suivi";
 
 export const EXTENSIONS_ACCEPTEES = [".pdf", ".docx", ".txt"];
-const COLONNES = "id,reference,title,client_nom,site,activite,cle,montant_ht,periodicite,devise:currency,start_date,end_date,duree_mois,reconduction_tacite,duree_reconduction_mois,preavis_denonciation_jours,date_limite_denonciation,indice,formule,date_revision,indice_reference,preuves,points_a_verifier,type_document,numero_avenant,contrat_parent,parent_id,groupe_origine,fichier_origine,file_url,courant,company_id,created_at";
+const COLONNES = "id,reference,title,client_nom,site,activite,cle,montant_ht,periodicite,devise:currency,start_date,end_date,duree_mois,reconduction_tacite,duree_reconduction_mois,preavis_denonciation_jours,date_limite_denonciation,pilotage,indice,formule,date_revision,indice_reference,preuves,points_a_verifier,type_document,numero_avenant,contrat_parent,parent_id,groupe_origine,fichier_origine,file_url,courant,company_id,created_at";
 
 export type LigneContrat = Situation & {
-  id: string; reference: string; title: string; preuves: Record<string, string>; points_a_verifier: string[]; contrat_parent: string | null;
+  id: string; reference: string; title: string; preuves: Record<string, string>; pilotage: unknown; points_a_verifier: string[]; contrat_parent: string | null;
   parent_id: string | null; fichier_origine: string | null; file_url: string | null; courant: boolean; company_id: string | null; created_at: string;
 };
 
@@ -28,7 +28,7 @@ export function versLigne(r: LigneBrute): LigneContrat {
     reconduction_tacite: (r["reconduction_tacite"] as boolean | null) ?? null, duree_reconduction_mois: n("duree_reconduction_mois"),
     preavis_denonciation_jours: n("preavis_denonciation_jours"), date_limite_denonciation: s("date_limite_denonciation"),
     indice: s("indice"), formule: s("formule"), date_revision: s("date_revision"), indice_reference: s("indice_reference"),
-    groupe_origine: s("groupe_origine"), preuves: (r["preuves"] as Record<string, string>) ?? {}, points_a_verifier: (r["points_a_verifier"] as string[]) ?? [],
+    groupe_origine: s("groupe_origine"), preuves: (r["preuves"] as Record<string, string>) ?? {}, pilotage: r["pilotage"] ?? null, points_a_verifier: (r["points_a_verifier"] as string[]) ?? [],
     contrat_parent: s("contrat_parent"), parent_id: s("parent_id"), fichier_origine: s("fichier_origine"), file_url: s("file_url"),
     courant: Boolean(r["courant"]), company_id: s("company_id"), created_at: r["created_at"] as string,
   };
@@ -81,7 +81,7 @@ export type BilanEnregistrement = { ids: string[]; fichiers: string[]; groupe: s
  * Tout ou rien : si une ligne échoue, les lignes déjà créées et les fichiers déposés sont retirés.
  * Une nouvelle version remplace l'ancienne comme « courante » ; l'historique est conservé.
  */
-export async function enregistrerContrats(contrats: ContratJSON[], userId: string, fichier?: Fichier | null): Promise<BilanEnregistrement> {
+export async function enregistrerContrats(contrats: ContratJSON[], userId: string, fichier?: Fichier | null, pilotage: unknown[] = []): Promise<BilanEnregistrement> {
   if (!contrats.length) throw new Error("Aucun contrat à enregistrer.");
   const groupe = contrats.length > 1 ? uuid() : null;
   const { data: entreprises } = await supabase.from("companies").select("id,name");
@@ -109,7 +109,7 @@ export async function enregistrerContrats(contrats: ContratJSON[], userId: strin
         reconduction_tacite: c.reconduction_tacite, duree_reconduction_mois: c.duree_reconduction_mois, preavis_denonciation_jours: c.preavis_denonciation_jours,
         date_limite_denonciation: c.date_limite_denonciation, indice: c.indexation.indice, formule: c.indexation.formule, date_revision: c.indexation.date_revision,
         indice_reference: c.indexation.indice_reference, preuves: c.preuves as unknown as Json, points_a_verifier: c.points_a_verifier as unknown as Json,
-        type_document: type, numero_avenant: c.numero_avenant, contrat_parent: c.contrat_parent, parent_id: parent, groupe_origine: groupe, courant: true,
+        pilotage: (pilotage.length ? pilotage : null) as unknown as Json, type_document: type, numero_avenant: c.numero_avenant, contrat_parent: c.contrat_parent, parent_id: parent, groupe_origine: groupe, courant: true,
       }).select("id").single();
       if (error || !data) throw new Error("Impossible d'enregistrer le contrat. Vérifiez les informations.");
       ids.push(data.id);

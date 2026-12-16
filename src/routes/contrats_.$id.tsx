@@ -98,6 +98,14 @@ function Detail() {
         </section>
       ) : null}
 
+      {Array.isArray(ligne.pilotage) && ligne.pilotage.length ? (
+        <section className="panel p-4">
+          <h2 className="font-display text-lg font-semibold">Pilotage du contrat</h2>
+          <p className="mt-1 text-xs text-muted-foreground">Relevé par IA avec citation du contrat : à contrôler.</p>
+          <ul className="mt-2 space-y-2 text-sm">{(ligne.pilotage as { rubrique: string; libelle: string; detail: string; extrait: string }[]).map((e, k) => <li key={k} className="rounded-lg border border-border p-2"><p><span className="text-xs text-muted-foreground">{e.rubrique}</span> — <strong>{e.libelle}</strong>{e.detail ? ` : ${e.detail}` : ""}</p><blockquote className="mt-1 border-l-2 border-border pl-2 text-xs">« {e.extrait} »</blockquote></li>)}</ul>
+        </section>
+      ) : null}
+
       <section className="panel p-4">
         <h2 className="font-display text-lg font-semibold">Historique des versions</h2>
         <ul className="mt-2 space-y-1 text-sm">{historique.map((h) => <li key={h.id}><Link to="/contrats/$id" params={{ id: h.id }} className="text-primary">{new Date(h.created_at).toLocaleDateString("fr-FR")}</Link> — {h.type_document === "avenant" ? `Avenant ${h.numero_avenant ?? ""}` : "Contrat"}{h.courant ? " (courant)" : ""}{h.fichier_origine ? ` — ${h.fichier_origine}` : ""}</li>)}</ul>

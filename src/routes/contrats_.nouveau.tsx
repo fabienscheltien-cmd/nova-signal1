@@ -16,7 +16,7 @@ import { analyserTexte } from "@/lib/contrat/prefill";
 import { ACTIVITES, analyserLot, PERIODICITES, valider, type ContratJSON, type ResultatAnalyse } from "@/lib/contrat/schema";
 import { telecharger } from "@/lib/contrat/telecharger";
 import { localDate } from "@/lib/tasks";
-import { analyserContratIA, type PointIA } from "@/lib/analyse-contrat.functions";
+import { analyserContratIA, lirePdf, type ResultatIA } from "@/lib/analyse-contrat.functions";
 import { useAuth } from "@/lib/useAuth";
 
 export const Route = createFileRoute("/contrats_/nouveau")({
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/contrats_/nouveau")({
 });
 
 function NouveauPage() {
-  return <AppShell title="Nouveau contrat" subtitle="Déposez le contrat ou collez le JSON d'analyse, vérifiez, puis validez"><GardeContrats><Assistant /></GardeContrats></AppShell>;
+  return <AppShell title="Nouveau contrat" subtitle="Déposez le contrat (PDF, Word ou texte) ou collez le JSON d'analyse, vérifiez, puis validez"><GardeContrats><Assistant /></GardeContrats></AppShell>;
 }
 
 const champ = "min-h-11 w-full rounded-lg border border-border bg-background px-3 text-sm";
@@ -45,7 +45,8 @@ function Assistant() {
   const [conformite, setConformite] = useState<Constat[] | null>(null);
   const [enCours, setEnCours] = useState(false);
   const lancerIA = useServerFn(analyserContratIA);
-  const [ia, setIa] = useState<{ points: PointIA[]; ecartes: number; tronque: boolean } | null>(null);
+  const lecturePdf = useServerFn(lirePdf);
+  const [ia, setIa] = useState<(ResultatIA & { tronque: boolean }) | null>(null);
   const [iaEnCours, setIaEnCours] = useState(false);
   const [fait, setFait] = useState<{ contrats: ContratJSON[] } | null>(null);
 
@@ -61,18 +62,31 @@ function Assistant() {
     const ext = f.name.includes(".") ? f.name.slice(f.name.lastIndexOf(".")).toLowerCase() : "";
     if (!EXTENSIONS_ACCEPTEES.includes(ext)) { setMessage("Format non accepté : utilisez .pdf, .docx ou .txt."); return; }
     setFichier({ nom: f.name, type: f.type, contenu: f });
+    setIa(null);
     try {
-      const octets = new Uint8Array(await f.arrayBuffer());
-      const { texte: t } = await lireTexte(f.name, octets);
+      let t: string;
+      if (ext === ".pdf") {
+        setMessage("Lecture du PDF en cours…");
+        const fd = new FormData(); fd.append("pdf", f);
+        t = (await lecturePdf({ data: fd })).texte;
+      } else {
+        t = (await lireTexte(f.name, new Uint8Array(await f.arrayBuffer()))).texte;
+      }
       setTexte(t);
       const r = analyserTexte(t, localDate());
       choisir([r]);
       setConformite(analyserConformite(t, r.donnees));
-      setMessage("Pré-remplissage automatique : chaque valeur est à vérifier, surtout celles marquées « calculée ».");
+      setMessage("Pré-remplissage automatique : chaque valeur est à vérifier, surtout celles marquées « calculée ». Analyse IA lancée.");
+      void analyserIA(t, r.donnees);
     } catch (e) {
       setTexte(null);
-      setMessage(e instanceof LectureErreur ? e.message : ext === ".pdf" ? MESSAGE_PDF : "Lecture impossible. Collez le JSON d'analyse.");
+      setMessage(e instanceof Error ? e.message : "Lecture impossible. Collez le JSON d'analyse.");
     }
+  };
+  const analyserIA = async (t: string, d: ContratJSON | null) => {
+    setIaEnCours(true);
+    try { setIa(await lancerIA({ data: { texte: t, donnees: d ? JSON.stringify({ ...d, preuves: undefined }) : "" } })); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Analyse IA impossible."); } finally { setIaEnCours(false); }
   };
   const analyserColle = () => { setMessage(null); choisir(analyserLot(json)); setFait(null); };
 
@@ -100,7 +114,7 @@ function Assistant() {
     if (!session) return;
     setEnCours(true);
     try {
-      const bilan = await enregistrerContrats(aEnregistrer, session.user.id, fichier);
+      const bilan = await enregistrerContrats(aEnregistrer, session.user.id, fichier, ia?.pilotage ?? []);
       toast.success(`${bilan.ids.length} contrat(s) enregistré(s)`);
       setFait({ contrats: aEnregistrer });
       if (bilan.ids.length === 1 && bilan.ids[0]) void navigate({ to: "/contrats/$id", params: { id: bilan.ids[0] } });
@@ -193,13 +207,9 @@ function Assistant() {
 
       {texte ? (
         <section className="panel p-4">
-          <h2 className="font-display text-lg font-semibold">4. Analyse approfondie (IA)</h2>
+          <h2 className="font-display text-lg font-semibold">4. Points critiques et pilotage (IA)</h2>
           <p className="mt-1 text-sm text-muted-foreground">Relecture par IA : incohérences, points déséquilibrés, questions à poser. Le texte du contrat est envoyé au service IA. Chaque point cite un extrait réel du contrat ; ce n'est pas un conseil juridique.</p>
-          <button disabled={iaEnCours} className="mt-3 min-h-11 rounded-lg border border-border px-4 text-sm disabled:opacity-50" onClick={async () => {
-            setIaEnCours(true);
-            try { setIa(await lancerIA({ data: { texte, donnees: edit ? JSON.stringify({ ...edit, preuves: undefined }) : "" } })); }
-            catch (e) { toast.error(e instanceof Error ? e.message : "Analyse impossible."); } finally { setIaEnCours(false); }
-          }}>{iaEnCours ? "Analyse en cours…" : ia ? "Relancer l'analyse" : "Lancer l'analyse approfondie"}</button>
+          <button disabled={iaEnCours} className="mt-3 min-h-11 rounded-lg border border-border px-4 text-sm disabled:opacity-50" onClick={() => void analyserIA(texte, edit)}>{iaEnCours ? "Analyse en cours…" : ia ? "Relancer l'analyse" : "Lancer l'analyse approfondie"}</button>
           {ia ? (
             <div className="mt-3 text-sm">
               {!ia.points.length ? <p>Aucun point retenu par l'IA.</p> : <ul className="space-y-3">{ia.points.map((p, k) => <li key={k} className="rounded-lg border border-border p-3">
@@ -209,6 +219,13 @@ function Assistant() {
                 {p.question ? <p className="mt-1 text-muted-foreground">À vérifier : {p.question}</p> : null}
                 {p.reference ? <a href={p.reference[1]} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs text-primary">{p.reference[0]}</a> : null}
               </li>)}</ul>}
+              {ia.dates ? <div className="mt-4 rounded-lg border border-border p-3"><p className="font-semibold">Dates relevées par l'IA</p>
+                <p>Début : {formaterDate(ia.dates.date_effet)} · Fin : {formaterDate(ia.dates.date_echeance)} · Renouvellement : {formaterDate(ia.dates.date_renouvellement)}</p>
+                {edit && ((ia.dates.date_effet && edit.date_effet && ia.dates.date_effet !== edit.date_effet) || (ia.dates.date_echeance && edit.date_echeance && ia.dates.date_echeance !== edit.date_echeance))
+                  ? <p role="alert" className="mt-1 text-destructive">Différence avec les dates du formulaire ({formaterDate(edit.date_effet)} → {formaterDate(edit.date_echeance)}) : vérifiez dans le contrat avant de valider.</p> : <p className="mt-1 text-muted-foreground">Cohérent avec le formulaire (ou date non relevée). Alertes : 6 et 3 mois avant la fin / le renouvellement.</p>}
+                {ia.dates.extrait ? <blockquote className="mt-1 border-l-2 border-border pl-2 text-xs">« {ia.dates.extrait} »</blockquote> : null}</div> : null}
+              {ia.pilotage.length ? <div className="mt-4"><p className="font-semibold">Pilotage du contrat ({ia.pilotage.length}) — enregistré avec le contrat</p>
+                <ul className="mt-2 space-y-2">{ia.pilotage.map((e, k) => <li key={k} className="rounded-lg border border-border p-2"><p><span className="text-xs text-muted-foreground">{e.rubrique}</span> — <strong>{e.libelle}</strong>{e.detail ? ` : ${e.detail}` : ""}</p><blockquote className="mt-1 border-l-2 border-border pl-2 text-xs">« {e.extrait} »</blockquote></li>)}</ul></div> : null}
               {ia.ecartes ? <p className="mt-2 text-xs text-muted-foreground">{ia.ecartes} point(s) écarté(s) : l'extrait cité n'a pas été retrouvé dans le contrat.</p> : null}
               {ia.tronque ? <p className="mt-1 text-xs text-muted-foreground">Contrat très long : seule la première partie a été analysée.</p> : null}
             </div>
