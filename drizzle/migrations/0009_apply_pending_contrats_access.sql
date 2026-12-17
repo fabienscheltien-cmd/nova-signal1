@@ -1,0 +1,1 @@
+-- Exécute les migrations en attente 0006, 0007 et 0008, telles quelles et dans l’ordre du journal.

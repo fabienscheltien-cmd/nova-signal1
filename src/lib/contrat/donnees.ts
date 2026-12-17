@@ -110,7 +110,7 @@ export async function enregistrerContrats(contrats: ContratJSON[], userId: strin
         client_nom: c.client, site: c.site, activite: c.activite, cle, montant_ht: c.montant_ht, periodicite: c.periodicite, duree_mois: c.duree_mois,
         reconduction_tacite: c.reconduction_tacite, duree_reconduction_mois: c.duree_reconduction_mois, preavis_denonciation_jours: c.preavis_denonciation_jours,
         date_limite_denonciation: c.date_limite_denonciation, indice: c.indexation.indice, formule: c.indexation.formule, date_revision: c.indexation.date_revision,
-        indice_reference: c.indexation.indice_reference, preuves: c.preuves as unknown as Json, points_a_verifier: c.points_a_verifier as unknown as Json,
+        indice_reference: c.indexation.indice_reference, preuves: c.preuves as unknown as NonNullable<Json>, points_a_verifier: c.points_a_verifier as unknown as NonNullable<Json>,
         pilotage: (pilotage.length ? pilotage : null) as unknown as Json, type_document: type, numero_avenant: c.numero_avenant, contrat_parent: c.contrat_parent, parent_id: parent, groupe_origine: groupe, courant: true,
       }).select("id").single();
       if (error || !data) throw new Error("Impossible d'enregistrer le contrat. Vérifiez les informations.");

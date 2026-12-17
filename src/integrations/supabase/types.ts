@@ -14,6 +14,37 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_users: {
+        Row: {
+          acces: string
+          actif: boolean
+          created_at: string
+          created_by: string | null
+          email: string
+          role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          acces?: string
+          actif?: boolean
+          created_at?: string
+          created_by?: string | null
+          email: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          acces?: string
+          actif?: boolean
+          created_at?: string
+          created_by?: string | null
+          email?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       companies: {
         Row: {
           created_at: string
@@ -186,67 +217,164 @@ export type Database = {
           },
         ]
       }
-      contracts: {
+      contract_milestones_done: {
         Row: {
-          amount: number
-          company_id: string | null
-          contact_id: string | null
           created_at: string
-          currency: string
-          end_date: string | null
-          file_url: string | null
           id: string
-          notes: string | null
-          notice_period_days: number
-          opportunity_id: string | null
+          identifiant: string
           owner_id: string
-          reference: string
-          renewal: string
-          signed_at: string | null
-          start_date: string | null
-          status: string
-          title: string
         }
         ComputedFields: never
         Insert: {
+          created_at?: string
+          id?: string
+          identifiant: string
+          owner_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          identifiant?: string
+          owner_id?: string
+        }
+        Relationships: []
+      }
+      contracts: {
+        Row: {
+          activite: string | null
+          amount: number
+          cle: string | null
+          client_nom: string | null
+          company_id: string | null
+          contact_id: string | null
+          contrat_parent: string | null
+          courant: boolean
+          created_at: string
+          currency: string
+          date_limite_denonciation: string | null
+          date_revision: string | null
+          duree_mois: number | null
+          duree_reconduction_mois: number | null
+          end_date: string | null
+          fichier_origine: string | null
+          file_url: string | null
+          formule: string | null
+          groupe_origine: string | null
+          id: string
+          indice: string | null
+          indice_reference: string | null
+          montant_ht: number | null
+          notes: string | null
+          notice_period_days: number
+          numero_avenant: number | null
+          opportunity_id: string | null
+          owner_id: string
+          parent_id: string | null
+          periodicite: string | null
+          pilotage: Json | null
+          points_a_verifier: NonNullable<Json>
+          preavis_denonciation_jours: number | null
+          preuves: NonNullable<Json>
+          reconduction_tacite: boolean | null
+          reference: string
+          renewal: string
+          signed_at: string | null
+          site: string | null
+          start_date: string | null
+          status: string
+          title: string
+          type_document: string
+        }
+        ComputedFields: never
+        Insert: {
+          activite?: string | null
           amount?: number
+          cle?: string | null
+          client_nom?: string | null
           company_id?: string | null
           contact_id?: string | null
+          contrat_parent?: string | null
+          courant?: boolean
           created_at?: string
           currency?: string
+          date_limite_denonciation?: string | null
+          date_revision?: string | null
+          duree_mois?: number | null
+          duree_reconduction_mois?: number | null
           end_date?: string | null
+          fichier_origine?: string | null
           file_url?: string | null
+          formule?: string | null
+          groupe_origine?: string | null
           id?: string
+          indice?: string | null
+          indice_reference?: string | null
+          montant_ht?: number | null
           notes?: string | null
           notice_period_days?: number
+          numero_avenant?: number | null
           opportunity_id?: string | null
           owner_id?: string
+          parent_id?: string | null
+          periodicite?: string | null
+          pilotage?: Json | null
+          points_a_verifier?: NonNullable<Json>
+          preavis_denonciation_jours?: number | null
+          preuves?: NonNullable<Json>
+          reconduction_tacite?: boolean | null
           reference?: string
           renewal?: string
           signed_at?: string | null
+          site?: string | null
           start_date?: string | null
           status?: string
           title: string
+          type_document?: string
         }
         Update: {
+          activite?: string | null
           amount?: number
+          cle?: string | null
+          client_nom?: string | null
           company_id?: string | null
           contact_id?: string | null
+          contrat_parent?: string | null
+          courant?: boolean
           created_at?: string
           currency?: string
+          date_limite_denonciation?: string | null
+          date_revision?: string | null
+          duree_mois?: number | null
+          duree_reconduction_mois?: number | null
           end_date?: string | null
+          fichier_origine?: string | null
           file_url?: string | null
+          formule?: string | null
+          groupe_origine?: string | null
           id?: string
+          indice?: string | null
+          indice_reference?: string | null
+          montant_ht?: number | null
           notes?: string | null
           notice_period_days?: number
+          numero_avenant?: number | null
           opportunity_id?: string | null
           owner_id?: string
+          parent_id?: string | null
+          periodicite?: string | null
+          pilotage?: Json | null
+          points_a_verifier?: NonNullable<Json>
+          preavis_denonciation_jours?: number | null
+          preuves?: NonNullable<Json>
+          reconduction_tacite?: boolean | null
           reference?: string
           renewal?: string
           signed_at?: string | null
+          site?: string | null
           start_date?: string | null
           status?: string
           title?: string
+          type_document?: string
         }
         Relationships: [
           {
@@ -268,6 +396,13 @@ export type Database = {
             columns: ["opportunity_id"]
             isOneToOne: false
             referencedRelation: "deals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contracts_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "contracts"
             referencedColumns: ["id"]
           },
         ]
@@ -516,7 +651,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      has_contract_access: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       import_contacts: { Args: { rows: Json }; Returns: Json }
+      is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
