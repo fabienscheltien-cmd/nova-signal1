@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep pending migration schema contracts in `src/lib/migration-schema.ts`, separate from generated live database types; this preserves compilation without asserting deployment or changing client permissions.

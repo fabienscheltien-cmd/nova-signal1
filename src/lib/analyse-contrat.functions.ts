@@ -5,6 +5,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { withMigrationSchema } from "@/lib/migration-schema";
 import { ARTICLES } from "@/lib/contrat/conformite";
 import { filtrerResultat, RUBRIQUES_PILOTAGE } from "@/lib/contrat/analyse-ia";
 
@@ -17,7 +18,7 @@ const MAX_TEXTE = 60000;
 export const analyserContratIA = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ texte: z.string().min(50).max(MAX_TEXTE * 2), donnees: z.string().max(20000).default("") }))
   .handler(async ({ data, context }) => {
-    const { data: ok, error } = await context.supabase.rpc("has_contract_access");
+    const { data: ok, error } = await withMigrationSchema(context.supabase).rpc("has_contract_access");
     if (error || ok !== true) throw new Error("Accès aux contrats requis.");
     const cle = process.env["LOVABLE_API_KEY"];
     if (!cle) throw new Error("Service IA indisponible : clé manquante.");
@@ -60,7 +61,7 @@ export const lirePdf = createServerFn({ method: "POST" }).middleware([requireSup
     return { pdf };
   })
   .handler(async ({ data, context }) => {
-    const { data: ok, error } = await context.supabase.rpc("has_contract_access");
+    const { data: ok, error } = await withMigrationSchema(context.supabase).rpc("has_contract_access");
     if (error || ok !== true) throw new Error("Accès aux contrats requis.");
     const cle = process.env["LOVABLE_API_KEY"];
     if (!cle) throw new Error("Service IA indisponible : clé manquante.");

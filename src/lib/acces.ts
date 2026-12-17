@@ -1,5 +1,6 @@
 // Périmètres d'accès : « crm » seul, ou « crm_contrats ». Les super administrateurs ont tout.
 import { supabase } from "@/integrations/supabase/client";
+import { withMigrationSchema } from "@/lib/migration-schema";
 
 export const ACCES = ["crm", "crm_contrats"] as const;
 export type Acces = (typeof ACCES)[number];
@@ -27,7 +28,7 @@ export function genererMotDePasse(): string {
 
 /** Mon accès. `null` = compte connu de personne (aucun accès). Une erreur de lecture est remontée, pas masquée. */
 export async function chargerMonAcces(userId: string): Promise<MonAcces | null> {
-  const { data, error } = await supabase.from("app_users").select("role,acces,actif,email").eq("user_id", userId).maybeSingle();
+  const { data, error } = await withMigrationSchema(supabase).from("app_users").select("role,acces,actif,email").eq("user_id", userId).maybeSingle();
   if (error) throw new Error("Impossible de vérifier vos droits d'accès.");
   return data ? ({ role: data.role, acces: data.acces, actif: data.actif, email: data.email } as MonAcces) : null;
 }

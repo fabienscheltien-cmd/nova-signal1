@@ -4,15 +4,18 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ACCES, motDePasseValide } from "@/lib/acces";
+import { withMigrationSchema } from "@/lib/migration-schema";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 
-type Contexte = { supabase: { rpc: (fn: "is_super_admin") => PromiseLike<{ data: boolean | null; error: unknown }> }; userId: string };
+type Contexte = { supabase: SupabaseClient<Database>; userId: string };
 async function exigerSuperAdmin(context: Contexte) {
-  const { data, error } = await context.supabase.rpc("is_super_admin");
+  const { data, error } = await withMigrationSchema(context.supabase).rpc("is_super_admin");
   if (error || data !== true) throw new Error("Action réservée aux super administrateurs.");
 }
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return supabaseAdmin;
+  return withMigrationSchema(supabaseAdmin);
 }
 const id = z.string().uuid();
 const motDePasse = z.string().superRefine((v, ctx) => { const e = motDePasseValide(v); if (e) ctx.addIssue({ code: "custom", message: e }); });

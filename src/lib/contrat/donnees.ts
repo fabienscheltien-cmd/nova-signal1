@@ -1,5 +1,6 @@
 // Accès aux données : enregistrement des contrats analysés, lecture des situations, jalons « traités ».
-import { supabase } from "@/integrations/supabase/client";
+import { supabase as generatedClient } from "@/integrations/supabase/client";
+import { withMigrationSchema } from "@/lib/migration-schema";
 import { PRIVATE_FILE_BUCKET } from "@/lib/private-files";
 import type { Json } from "@/integrations/supabase/types";
 import { cleContrat, nomBase, nomFichier, normaliser } from "./dates";
@@ -8,6 +9,7 @@ import type { ContratJSON } from "./schema";
 import { situations } from "./suivi";
 
 export const EXTENSIONS_ACCEPTEES = [".pdf", ".docx", ".txt"];
+const supabase = withMigrationSchema(generatedClient);
 const COLONNES = "id,reference,title,client_nom,site,activite,cle,montant_ht,periodicite,devise:currency,start_date,end_date,duree_mois,reconduction_tacite,duree_reconduction_mois,preavis_denonciation_jours,date_limite_denonciation,pilotage,indice,formule,date_revision,indice_reference,preuves,points_a_verifier,type_document,numero_avenant,contrat_parent,parent_id,groupe_origine,fichier_origine,file_url,courant,company_id,created_at";
 
 export type LigneContrat = Situation & {
@@ -67,7 +69,7 @@ async function deposer(userId: string, c: ContratJSON, fichier: Fichier): Promis
   const racine = point === -1 ? base : base.slice(0, point); const ext = point === -1 ? "" : base.slice(point);
   for (let v = 1; v <= 50; v++) {
     const nom = v === 1 ? base : `${racine}_v${v}${ext}`;
-    const { error } = await supabase.storage.from(PRIVATE_FILE_BUCKET).upload(`${dossier}/${nom}`, fichier.contenu, { contentType: fichier.type || undefined, upsert: false });
+    const { error } = await supabase.storage.from(PRIVATE_FILE_BUCKET).upload(`${dossier}/${nom}`, fichier.contenu, { ...(fichier.type ? { contentType: fichier.type } : {}), upsert: false });
     if (!error) return { chemin: `${dossier}/${nom}`, nom };
     if (!/exists|duplicate|already/i.test(error.message)) throw new Error("Impossible de ranger le fichier du contrat. Réessayez.");
   }
